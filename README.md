@@ -1,0 +1,118 @@
+# Kuasha (কুয়াশা)
+
+A Bangla phonetic keyboard for Windows. Type Bangla the way it sounds, in any app: `ami banglay gan gai` gives আমি বাংলায় গান গাই.
+It uses Avro-style key rules, and adds word correction, suggestions that follow the word before, themes, and optional AI tools.
+
+![Settings window](docs/ui-settings-1.png)
+
+| Suggestion bar and pop-up | Themes |
+|---|---|
+| ![Suggestion bar](docs/ui-bar.png) | ![Appearance page](docs/ui-appearance-godhuli.png) |
+
+## Get it
+
+Kuasha is one small program with no installer. It needs only what Windows 10 and 11 already have.
+
+- **Download:** take `Kuasha.zip` from the Releases page of this repository, unzip it anywhere, and double-click `Kuasha.exe`.
+- **Or build it yourself:** see [Build](#build).
+
+## Use it
+
+1. Double-click `Kuasha.exe`. A small tile appears in the system tray: **ক** = Bangla, grey **A** = English.
+2. Press **F12** (or click the tile) to switch between Bangla and English.
+3. Type: `ami banglay gan gai` gives আমি বাংলায় গান গাই.
+
+| Key | What it does |
+| --- | --- |
+| F12 | Switch Bangla / English (change it in Settings) |
+| Tab, arrow keys | Move along the suggestions for the word you are typing. Kuasha remembers your pick. |
+| Esc | Turn the word you are typing back into the English letters you pressed |
+| Backspace | Removes the last key you pressed, not just the last Bangla letter |
+| `.` | Dari (।). Type `..` for a real full stop. |
+
+Right-click the tray tile and choose **Settings** for shortcuts, the starting language, Start with Windows, suggestions, themes and the smart tools. The typing guide with every letter is in the same menu.
+
+## What is different from Avro
+
+- **You do not have to type exactly.** `amra` gives আমরা, `kosto` gives কষ্ট, `dhonnobad` gives ধন্যবাদ, `ridoyer` gives হৃদয়ের.
+- **It reads the word before.** ফিরে + `ase` gives আসে, কেমন + `ase` gives আছে. This works offline.
+- **Suggestions under the cursor**, including word endings (`manushke` gives মানুষকে) and longer words.
+- **English spellings work:** `board` gives বোর্ড, `school` gives স্কুল.
+- **Per-app language:** Kuasha remembers which language you use in each app.
+- **Themes:** six ready-made looks, or pick your own three colours.
+- `ng` before a vowel becomes ঙ automatically: `bangali` gives বাঙালি.
+- Nothing to install, and it starts instantly.
+
+## Limits
+
+- It cannot type into programs running as administrator unless Kuasha is also started as administrator.
+- In a few apps the suggestion bar cannot find the cursor and shows at the bottom of the window instead.
+- Words outside the word lists are typed exactly by the phonetic rules.
+
+## Smart tools
+
+Open **Settings → Smart tools** (or the tray menu) to set these up.
+
+| Tool | How to use it | Needs |
+|---|---|---|
+| Per-app language | Switch language in an app once with the shortcut. Kuasha switches back to it whenever that app comes to the front. Saved in `apps.ini`. | Nothing |
+| Actions menu | Select text, press **Ctrl+Alt+Space**, then press a number. With nothing selected it takes the current line. | Nothing |
+| Unicode ↔ Bijoy | Actions menu, item 7. Converts the selection to SutonnyMJ-style text, or back. | Nothing |
+| Fix, formal, polite, shorter, office letter | Actions menu, items 1 to 5. You see the result first, then choose Replace or Copy. | Gemini API key (free tier) |
+| Reply ideas | Select a message you received, actions menu, item 6. The reply you pick is copied; paste it in the reply box. | Gemini API key (free tier) |
+| Dictation | Hold **Ctrl** on its own, speak Bangla, let go. | Gemini API key (free tier) |
+
+Keys are typed into Settings by you, stored encrypted for your Windows account (DPAPI) in `settings.ini`, and never shown again.
+One free Gemini key from aistudio.google.com runs all of this. Text is sent to Gemini only when you pick an AI action, and audio only while you hold the dictation key. Typing itself never uses the internet.
+
+The actions menu reads and replaces the selection through the clipboard and puts your clipboard back afterwards.
+
+## Word lists
+
+- `words.txt` is the hand-checked list. Its words always rank first.
+- `words-big.txt` adds about 34,000 words in order of how often they are used. It comes from FrequencyWords by Hermit Dave
+  (github.com/hermitdave/FrequencyWords, built from OpenSubtitles 2018, content licence CC BY-SA 4.0), cleaned to Bangla words used three or more times.
+  Delete the file to go back to the small list.
+- `english.txt` maps words typed with their English spelling (`board` → বোর্ড, `school` → স্কুল). Add your own lines as `english bangla`.
+- `pairs.txt` records which word usually follows which (about 220,000 pairs counted from the OpenSubtitles 2018 Bangla sentences, opus.nlpl.eu).
+  Kuasha uses it offline to choose between sound-alikes from the word before: ফিরে + `ase` → আসে, কেমন + `ase` → আছে, বই + `pore` → পড়ে.
+  Delete the file to turn this off.
+- `user-words.txt` holds the choices Kuasha learned from you. It stays on your computer.
+
+## Vowel signs with Shift
+
+Shift + a vowel typed on its own gives the sign: `O` → ো, `E` → ে, `A` → া, `I` → ি, `U` → ু, `OI` → ৈ, `OU` → ৌ.
+Right after a consonant `I` and `U` still give the long signs (`kI` → কী, `kU` → কূ).
+Typed twice on their own they give the long signs: `II` → ী, `UU` → ূ.
+A doubled capital gives the full letter: `OO` → ও, `III` → ঈ, `UUU` → ঊ, `OOI` → ঐ, `OOU` → ঔ.
+A capital at the start of a longer word is read as a normal letter, so `Ami` is still আমি.
+
+## Build
+
+The C# compiler that ships with Windows is enough. Nothing else to install.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File build.ps1
+```
+
+Add `-Test` to also run the engine tests.
+
+| Path | What it is |
+|---|---|
+| `src\Phonetic.cs` | Key rules: Roman letters to Bangla |
+| `src\Dict.cs` | Word lists, correction, suggestions, context |
+| `src\App.cs`, `src\Theme.cs`, `src\SettingsForm.cs` | Tray app, suggestion bar, themes, settings window |
+| `src\Actions.cs`, `src\Ai.cs`, `src\Bijoy.cs` | Actions menu, Gemini calls, dictation, Bijoy converter |
+| `src\Tests.cs` | Engine tests |
+
+`settings.ini`, `user-words.txt` and `apps.ini` are created next to the program when it runs. They hold your own settings and learned words and are not part of this repository.
+
+## Credits
+
+Developer: Razib Jahan Ferdous
+
+Word data: `words-big.txt` comes from [FrequencyWords](https://github.com/hermitdave/FrequencyWords) by Hermit Dave (CC BY-SA 4.0), and `pairs.txt` is counted from the [OpenSubtitles 2018](https://opus.nlpl.eu/OpenSubtitles/corpus/version/OpenSubtitles) Bangla sentences in OPUS. Both files carry their source in the first lines.
+
+## Licence
+
+The code is under the [MIT licence](LICENSE). The word data in `words-big.txt` and `pairs.txt` keeps the licence of its sources (CC BY-SA 4.0).

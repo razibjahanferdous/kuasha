@@ -1,0 +1,8 @@
+# your own settings and learned words: created when Kuasha runs, never shared
+settings.ini
+user-words.txt
+apps.ini
+
+# build output
+*.exe
+test-results.txt
