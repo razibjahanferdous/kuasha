@@ -6,3 +6,4 @@ apps.ini
 # build output
 *.exe
 test-results.txt
+dist/
