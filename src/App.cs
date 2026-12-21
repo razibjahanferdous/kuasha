@@ -881,17 +881,30 @@ namespace Kuasha
             {
                 Native.SetProcessDPIAware(); Application.EnableVisualStyles();
                 if (args.Length > 2) Kuasha.Theme.Use(args[2], null, null, null);
-                using (var b = new BarForm()) using (var t = new ToastForm()) using (var bmp = new Bitmap(900, 260)) using (Graphics g = Graphics.FromImage(bmp))
+                using (var b = new BarForm()) using (var t = new ToastForm()) using (var bmp = new Bitmap(860, 330)) using (Graphics g = Graphics.FromImage(bmp))
+                using (var fT = new Font("Nirmala UI", 17f)) using (var fL = new Font("Segoe UI", 9f))
                 {
-                    IntPtr h = b.Handle; h = t.Handle; g.Clear(Color.FromArgb(246, 247, 248));
+                    IntPtr h = b.Handle; h = t.Handle; g.Clear(Kuasha.Theme.Mist); g.SmoothingMode = SmoothingMode.AntiAlias;
+                    // each window is drawn through a rounded brush, the way Windows cuts the real one
+                    Action<Control, int, int, int> stamp = delegate(Control c, int x, int y, int rad)
+                    {
+                        using (var one = new Bitmap(c.Width, c.Height))
+                        {
+                            c.DrawToBitmap(one, new Rectangle(0, 0, c.Width, c.Height));
+                            using (var tb = new TextureBrush(one)) using (GraphicsPath path = FloatForm.Round(new Rectangle(x, y, c.Width - 1, c.Height - 1), rad))
+                            { tb.TranslateTransform(x, y); g.FillPath(tb, path); }
+                        }
+                    };
+                    g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit; var mb = new SolidBrush(Kuasha.Theme.Muted); var tbr = new SolidBrush(Kuasha.Theme.Text);
+                    g.DrawString("WHILE YOU TYPE", fL, mb, 40, 26);
+                    g.DrawString("সে কেমন আছে", fT, tbr, 36, 46);
                     b.SetContent("ase", new System.Collections.Generic.List<string> { "আছে", "আসে", "আশে", "আসেন" }, new System.Collections.Generic.List<bool> { false, false, false, true }, 0, true);
-                    using (var one = new Bitmap(b.Width, b.Height)) { b.DrawToBitmap(one, new Rectangle(0, 0, b.Width, b.Height)); g.DrawImage(one, 30, 30); }
-                    b.SetContent("bhalobasha", new System.Collections.Generic.List<string> { "ভালোবাসা", "ভালবাসা", "ভালোবাসার" }, new System.Collections.Generic.List<bool> { false, false, true }, 1, true);
-                    using (var one = new Bitmap(b.Width, b.Height)) { b.DrawToBitmap(one, new Rectangle(0, 0, b.Width, b.Height)); g.DrawImage(one, 30, 90); }
+                    stamp(b, 118, 92, 14);
+                    g.DrawString("WHEN YOU SWITCH LANGUAGE", fL, mb, 40, 186);
                     t.Location = new Point(-4000, -4000); t.Flash("বাংলা", "F12 to switch", true);
-                    using (var one = new Bitmap(t.Width, t.Height)) { t.DrawToBitmap(one, new Rectangle(0, 0, t.Width, t.Height)); g.DrawImage(one, 30, 160); }
+                    stamp(t, 40, 212, t.Height / 2);
                     int tw = t.Width; t.Flash("English", "F12 to switch", false);
-                    using (var one = new Bitmap(t.Width, t.Height)) { t.DrawToBitmap(one, new Rectangle(0, 0, t.Width, t.Height)); g.DrawImage(one, 60 + tw, 160); }
+                    stamp(t, 70 + tw, 212, t.Height / 2);
                     t.HideNow();
                     bmp.Save(args[1], System.Drawing.Imaging.ImageFormat.Png);
                 }

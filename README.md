@@ -1,13 +1,77 @@
 # Kuasha (কুয়াশা)
 
-A Bangla phonetic keyboard for Windows. Type Bangla the way it sounds, in any app: `ami banglay gan gai` gives আমি বাংলায় গান গাই.
-It uses Avro-style key rules, and adds word correction, suggestions that follow the word before, themes, and optional AI tools.
+**A Bangla phonetic keyboard for Windows.** Type Bangla the way it sounds, in any app: `ami banglay gan gai` gives আমি বাংলায় গান গাই.
 
-![Settings window](docs/ui-settings-1.png)
+It follows Avro-style key rules, so there is nothing new to learn, and it adds word correction, suggestions that read the word before, themes, and optional AI tools.
 
-| Suggestion bar and pop-up | Themes |
+![Suggestion bar and language pop-up](docs/ui-bar.png)
+
+## Features
+
+### 1. It understands what you meant
+
+You do not have to spell exactly. Kuasha picks the real word, and keeps the literal spelling as a suggestion.
+
+| You type | You get |
 |---|---|
-| ![Suggestion bar](docs/ui-bar.png) | ![Appearance page](docs/ui-appearance-godhuli.png) |
+| `amra` | আমরা |
+| `kosto` | কষ্ট |
+| `dhonnobad` | ধন্যবাদ |
+| `ridoyer` | হৃদয়ের |
+| `kabbik` | কাব্যিক |
+| `board`, `school` | বোর্ড, স্কুল |
+
+### 2. It reads the word before, offline
+
+The same letters give a different word depending on what came before. No internet is used for this.
+
+| Word before | You type | You get |
+|---|---|---|
+| ফিরে | `ase` | আসে |
+| কেমন | `ase` | আছে |
+| বই | `pore` | পড়ে |
+
+### 3. Suggestions under the cursor
+
+A small bar follows the cursor with other spellings, word endings (`manushke` gives মানুষকে) and longer words. Move with **Tab** or the **arrow keys**. Kuasha remembers what you pick.
+
+![Suggestions page](docs/ui-settings-2.png)
+
+### 4. A settings window you can read
+
+Every option is a plain switch with an example. Shortcuts are shown as keys, and the Typing page has a box to try things in.
+
+| Typing | Language |
+|---|---|
+| ![Typing page](docs/ui-settings-1.png) | ![Language page](docs/ui-settings-0.png) |
+
+- **Per-app language:** Kuasha remembers which language you use in each app and switches by itself.
+- **Esc** turns a word typed in the wrong language back into English letters.
+- **Shift + vowel** types a vowel sign on its own (see [Vowel signs with Shift](#vowel-signs-with-shift)).
+
+### 5. Themes
+
+Six ready-made looks, or pick your own three colours with the colour picker. The suggestion bar, pop-ups, settings window and tray icon all follow.
+
+| Kuasha | Godhuli | Your own colours |
+|---|---|---|
+| ![Kuasha theme](docs/ui-appearance.png) | ![Godhuli theme](docs/ui-appearance-godhuli.png) | ![Custom theme](docs/ui-appearance-custom.png) |
+
+### 6. Smart tools (optional)
+
+Select text, press **Ctrl+Alt+Space**, and press a number. You see the result first, then choose to replace or copy.
+
+| Actions menu | Result |
+|---|---|
+| ![Actions menu](docs/ui-menu.png) | ![Result](docs/ui-menu-result.png) |
+
+- **Fix spelling, make it formal, polite or shorter, write an office letter, suggest replies.**
+- **Dictation:** hold **Ctrl** on its own, speak Bangla, let go.
+- **Unicode ↔ Bijoy converter**, which needs no key and no internet.
+
+The AI tools use Google Gemini's free tier. **Kuasha ships with no API key.** You paste your own free key into Settings; it is stored encrypted on your computer only and is never part of this repository or the download. Typing itself never uses the internet.
+
+![Smart tools page](docs/ui-settings-3.png)
 
 ## Get it
 
@@ -31,17 +95,6 @@ Kuasha is one small program with no installer. It needs only what Windows 10 and
 | `.` | Dari (।). Type `..` for a real full stop. |
 
 Right-click the tray tile and choose **Settings** for shortcuts, the starting language, Start with Windows, suggestions, themes and the smart tools. The typing guide with every letter is in the same menu.
-
-## What is different from Avro
-
-- **You do not have to type exactly.** `amra` gives আমরা, `kosto` gives কষ্ট, `dhonnobad` gives ধন্যবাদ, `ridoyer` gives হৃদয়ের.
-- **It reads the word before.** ফিরে + `ase` gives আসে, কেমন + `ase` gives আছে. This works offline.
-- **Suggestions under the cursor**, including word endings (`manushke` gives মানুষকে) and longer words.
-- **English spellings work:** `board` gives বোর্ড, `school` gives স্কুল.
-- **Per-app language:** Kuasha remembers which language you use in each app.
-- **Themes:** six ready-made looks, or pick your own three colours.
-- `ng` before a vowel becomes ঙ automatically: `bangali` gives বাঙালি.
-- Nothing to install, and it starts instantly.
 
 ## Limits
 
