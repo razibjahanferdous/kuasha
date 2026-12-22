@@ -7,3 +7,9 @@ apps.ini
 *.exe
 test-results.txt
 dist/
+
+# Android build
+build-android/
+android/keystore/
+android/*.apk
+android/*.idsig

@@ -169,3 +169,24 @@ Word data: `words-big.txt` comes from [FrequencyWords](https://github.com/hermit
 ## Licence
 
 The code is under the [MIT licence](LICENSE). The word data in `words-big.txt` and `pairs.txt` keeps the licence of its sources (CC BY-SA 4.0).
+
+## Android
+
+The same typing engine, ported to Java, as an Android keyboard (Android 6.0 and newer). Source is in [`android/`](android).
+
+Download `Kuasha.apk` from the [latest release](https://github.com/razibjahanferdous/kuasha/releases/latest), install it, open the Kuasha app and follow the two steps there.
+
+<img src="docs/android.png" width="300" alt="Kuasha on Android">
+
+- Phonetic Bangla with the same word lists and the same context prediction as the Windows app
+- Suggestion strip, next-word suggestions, six themes, Bangla / English switch remembered per app
+- No permissions at all, not even internet: nothing you type can leave the phone
+- The AI features and voice dictation of the Windows app are not in the Android version
+
+Build it without Gradle or Android Studio projects, only the Android SDK and a JDK:
+
+```
+bash android/build.sh
+```
+
+The engine is checked against the Windows engine with `android/test/Parity.java`: 45,502 outputs, all identical.

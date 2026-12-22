@@ -184,6 +184,9 @@ namespace Kuasha
             return k.Length > 0 && k[0] == 'a' ? "o" + k.Substring(1) : k;
         }
 
+        /// <summary>Position of a word in the lists; a word that is in no list (a stem + ending built on the fly) counts as unchecked.</summary>
+        int Idx(string w) { int i; return index.TryGetValue(w, out i) ? i : int.MaxValue; }
+
         int Pair(int prevId, string w)
         {
             int b, n;
@@ -516,7 +519,7 @@ namespace Kuasha
                     {
                         string w = i < list.Count ? list[i] : late[i - list.Count];
                         if (!typedO && w.EndsWith("ো", StringComparison.Ordinal)) continue;
-                        if (CtxCurated && index[list[lead]] < curated && index[w] >= curated) continue;      // a loose spelling from the big list never replaces a checked one
+                        if (CtxCurated && Idx(list[lead]) < curated && Idx(w) >= curated) continue;      // a loose spelling from the big list never replaces a checked one
                         int c = Pair(prevId, w);
                         if (c > cb && CtxKey(Phonetic.Key(w, true)) == tc) { cb = c; bw = w; }
                     }
