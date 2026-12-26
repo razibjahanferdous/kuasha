@@ -18,6 +18,7 @@ class E2E : Form
     [DllImport("user32.dll")] static extern void keybd_event(byte vk, byte scan, uint flags, UIntPtr extra);
     [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
 
+    public static int ToggleVk = 0x7B; public static bool StartsEnglish;
     readonly TextBox tb = new TextBox();
     readonly string outDir;
     readonly StringBuilder log = new StringBuilder();
@@ -59,7 +60,7 @@ class E2E : Form
             else if (c == '\t') ok = Press(0x09, false);
             else if (c == '\b') ok = Press(0x08, false);
             else if (c == '\x1b') ok = Press(0x1B, false);
-            else if (c == '\x7b') ok = Press(0x7B, false);   // F12
+            else if (c == '\x7b') ok = Press(ToggleVk, false);   // the switch key (F12 unless told otherwise)
             else ok = true;
             if (!ok) return false;
         }
@@ -91,11 +92,14 @@ class E2E : Form
             keybd_event(0x12, 0, 0, UIntPtr.Zero); SetForegroundWindow(Handle); keybd_event(0x12, 0, 2, UIntPtr.Zero);
             Activate(); tb.Focus(); Pump(400);
             if (GetForegroundWindow() != Handle) { log.AppendLine("could not take focus - nothing typed"); return; }
+            if (StartsEnglish) { Press(ToggleVk, false); Pump(200); }
             Step("sentence", "ami tomake onek bhalobasi. amra banglay kotha boli ");
             Step("digits and punctuation", "amar 3 Ta boi ache, tomar? ");
             Step("backspace", "amix\b\b\bpni kemon achen ");
             Step("escape to english", "hello\x1b ami ");
             Step("tab picks next", "kono\t ");
+            Step("english words and acronyms", "ekhon AI er jug, social media te status dao. API add koro ");
+            Step("particles and habits", "shobdo ta songroho koro, agey o bolechi. emonki aro shohoj houa uchit ");
             tb.Clear(); Pump(60);
             Type("ami bangladesh"); Pump(500); Shot("e2e-bar.png");
             Type(" ");
@@ -104,6 +108,7 @@ class E2E : Form
         catch (Exception ex) { log.AppendLine("ERROR " + ex); }
         finally
         {
+            if (StartsEnglish) { try { Press(ToggleVk, false); Pump(200); } catch { } }
             File.WriteAllText(Path.Combine(outDir, "e2e-results.txt"), log.ToString(), Encoding.UTF8);
             Close();
         }
@@ -112,6 +117,9 @@ class E2E : Form
     [STAThread]
     static void Main(string[] args)
     {
+        // optional: the switch key as F1..F12, then "english" when Kuasha is in English as the test starts
+        if (args.Length > 1 && args[1].Length >= 2 && (args[1][0] == 'F' || args[1][0] == 'f')) { int n; if (int.TryParse(args[1].Substring(1), out n) && n >= 1 && n <= 12) ToggleVk = 0x6F + n; }
+        if (args.Length > 2 && args[2] == "english") StartsEnglish = true;
         SetProcessDPIAware();
         Application.EnableVisualStyles();
         Application.Run(new E2E(args.Length > 0 ? args[0] : AppDomain.CurrentDomain.BaseDirectory));

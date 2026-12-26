@@ -1,3 +1,5 @@
+<p align="center"><img src="logo/kuasha-banner.png" width="620" alt="Kuasha (কুয়াশা)"></p>
+
 # Kuasha (কুয়াশা)
 
 **A Bangla phonetic keyboard for Windows.** Type Bangla the way it sounds, in any app: `ami banglay gan gai` gives আমি বাংলায় গান গাই.
@@ -57,7 +59,25 @@ Six ready-made looks, or pick your own three colours with the colour picker. The
 |---|---|---|
 | ![Kuasha theme](docs/ui-appearance.png) | ![Godhuli theme](docs/ui-appearance-godhuli.png) | ![Custom theme](docs/ui-appearance-custom.png) |
 
-### 6. Smart tools (optional)
+### 6. Styles, fonts and a bit of fun
+
+Fifteen styles dress the suggestion bar, the pop-ups, the settings window and the tray icon: torn paper, comic book, rickshaw art, nakshi kantha, alpona, chalkboard, neon, pixel and more, or your own picture. **Ctrl+Alt+T** steps to the next style from anywhere.
+
+![Styles](docs/ui-styles.png)
+
+- **Bangla fonts:** ten open-licence font families come with Kuasha, and any `.ttf` you put in the `fonts` folder shows up in the list. The font is for Kuasha's own bar and windows; what you type keeps the font of the app you type in.
+- **Day and night styles, festival styles, sounds, typing sparks:** each is a switch you can turn off.
+- **Your writing count and badges**, a word of the day, and emoji suggestions.
+- Share a style as a `.kuasha` file.
+
+### 7. Everyday Bangla, not only book Bangla
+
+- **Verb forms by rule:** about 19,000 forms such as পোষাবে, মোচড়াবে, হাতড়াবে come out right without being in a word list.
+- **Spoken forms:** `jaiboga` → যাইবোগা, `khaisi` → খাইছি, `kormu` → করমু.
+- **English inside Bangla:** `example` → এক্সাম্পল, `windowe` → উইন্ডোতে, and the English word itself is offered too.
+- Kuasha learns which words you write together and offers them first next time.
+
+### 8. Smart tools (optional)
 
 Select text, press **Ctrl+Alt+Space**, and press a number. You see the result first, then choose to replace or copy.
 
@@ -75,14 +95,18 @@ The AI tools use Google Gemini's free tier. **Kuasha ships with no API key.** Yo
 
 ## Get it
 
-Kuasha is one small program with no installer. It needs only what Windows 10 and 11 already have.
+<img src="docs/setup.png" width="420" alt="Kuasha Setup">
 
-- **Download:** take `Kuasha.zip` from the Releases page of this repository, unzip it anywhere, and double-click `Kuasha.exe`.
+- **Download:** take `KuashaSetup.exe` from the [latest release](https://github.com/razibjahanferdous/kuasha/releases/latest) and run it. It installs for your Windows account only, so it asks for no administrator rights, and it puts Kuasha in the Start menu.
+- **Update:** run a newer `KuashaSetup.exe`. Your settings and learned words stay.
+- **Remove:** Windows Settings → Apps → Kuasha, or `Uninstall.exe` in the install folder. It asks whether to keep your settings.
 - **Or build it yourself:** see [Build](#build).
+
+Windows may show a blue "Windows protected your PC" box the first time, because the installer is not signed with a paid certificate. Choose **More info → Run anyway**. It needs only what Windows 10 and 11 already have.
 
 ## Use it
 
-1. Double-click `Kuasha.exe`. A small tile appears in the system tray: **ক** = Bangla, grey **A** = English.
+1. Open **Kuasha** from the Start menu. A small tile appears in the system tray: **ক** = Bangla, grey **A** = English.
 2. Press **F12** (or click the tile) to switch between Bangla and English.
 3. Type: `ami banglay gan gai` gives আমি বাংলায় গান গাই.
 
@@ -148,7 +172,7 @@ The C# compiler that ships with Windows is enough. Nothing else to install.
 powershell -ExecutionPolicy Bypass -File build.ps1
 ```
 
-Add `-Test` to also run the engine tests.
+Add `-Test` to also run the engine tests, and `-Setup` to pack `dist\KuashaSetup.exe`, the installer.
 
 | Path | What it is |
 |---|---|
@@ -156,15 +180,21 @@ Add `-Test` to also run the engine tests.
 | `src\Dict.cs` | Word lists, correction, suggestions, context |
 | `src\App.cs`, `src\Theme.cs`, `src\SettingsForm.cs` | Tray app, suggestion bar, themes, settings window |
 | `src\Actions.cs`, `src\Ai.cs`, `src\Bijoy.cs` | Actions menu, Gemini calls, dictation, Bijoy converter |
+| `src\Fun.cs` | Sounds, typing sparks, writing count, word of the day |
+| `src\Setup.cs` | The installer and uninstaller |
 | `src\Tests.cs` | Engine tests |
 
-`settings.ini`, `user-words.txt` and `apps.ini` are created next to the program when it runs. They hold your own settings and learned words and are not part of this repository.
+`settings.ini`, `user-words.txt`, `user-pairs.txt`, `stats.ini` and `apps.ini` are created next to the program when it runs. They hold your own settings and learned words and are not part of this repository.
 
 ## Credits
 
 Developer: Razib Jahan Ferdous
 
 Word data: `words-big.txt` comes from [FrequencyWords](https://github.com/hermitdave/FrequencyWords) by Hermit Dave (CC BY-SA 4.0), and `pairs.txt` is counted from the [OpenSubtitles 2018](https://opus.nlpl.eu/OpenSubtitles/corpus/version/OpenSubtitles) Bangla sentences in OPUS. Both files carry their source in the first lines.
+
+`english-big.txt` is worked out from the [CMU Pronouncing Dictionary](http://www.speech.cs.cmu.edu/cgi-bin/cmudict) (BSD-style licence).
+
+Fonts in `fonts\`, all under the SIL Open Font Licence, each with its licence file beside it: Noto Sans Bengali, Noto Serif Bengali, Hind Siliguri, Anek Bangla, Tiro Bangla, Baloo Da 2, Galada, Atma, Mina, Alkatra. Many more free Bangla fonts are at lipighor.com and fontbd.com; their licences do not allow passing the files on, so download them there yourself and drop them into the `fonts` folder.
 
 ## Licence
 

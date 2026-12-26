@@ -2,6 +2,13 @@
 settings.ini
 user-words.txt
 apps.ini
+error.log
+stats.ini
+bar-image.*
+
+# fonts fetched for this PC only: their licences do not allow passing them on
+fonts/lipighor/
+fonts/fontbd/
 
 # build output
 *.exe
@@ -13,3 +20,5 @@ build-android/
 android/keystore/
 android/*.apk
 android/*.idsig
+fonts/fontlist.txt
+user-pairs.txt

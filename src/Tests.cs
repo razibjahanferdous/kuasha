@@ -70,14 +70,14 @@ namespace Kuasha
                 Console.WriteLine("pairs kept " + kept);
                 return 0;
             }
-            if (args.Length == 5 && args[0] == "--eval") { WordDict.CtxMin = int.Parse(args[3].Split(',')[0]); WordDict.CtxMul = int.Parse(args[3].Split(',')[1]); WordDict.CtxAdd = int.Parse(args[3].Split(',')[2]); EvalCtx = args[4] == "ctx"; args = new[] { args[0], args[1], args[2] }; }
+            if (args.Length == 5 && args[0] == "--eval") { WordDict.CtxMin = int.Parse(args[3].Split(',')[0]); WordDict.CtxMul = int.Parse(args[3].Split(',')[1]); WordDict.CtxAdd = int.Parse(args[3].Split(',')[2]); EvalCtx = args[4] != "no"; if (args[4].StartsWith("loose")) WordDict.CtxLoose = int.Parse(args[4].Substring(5)); args = new[] { args[0], args[1], args[2] }; }
             if (args.Length == 3 && args[0] == "--eval")
             {
                 // how often does the intended word come out? input lines: typed<TAB>word<TAB>rank<TAB>variant
                 var d = new WordDict(); d.Completions = false;
                 string home = AppDomain.CurrentDomain.BaseDirectory, tmp = Path.Combine(Path.GetTempPath(), "kuasha-eval-" + Guid.NewGuid().ToString("N"));
                 Directory.CreateDirectory(tmp);
-                foreach (string f in new[] { "words.txt", "words-big.txt", "english.txt", "pairs.txt" }) if (File.Exists(Path.Combine(home, f))) File.Copy(Path.Combine(home, f), Path.Combine(tmp, f));
+                foreach (string f in new[] { "words.txt", "words-big.txt", "words-verbs.txt", "english.txt", "english-big.txt", "pairs.txt" }) if (File.Exists(Path.Combine(home, f))) File.Copy(Path.Combine(home, f), Path.Combine(tmp, f));
                 d.Load(tmp); d.UseContext = EvalCtx;
                 int n = 0, top1 = 0, top3 = 0, any = 0, n2 = 0, t2 = 0; var miss = new StringBuilder();
                 foreach (string line in File.ReadAllLines(args[1], Encoding.UTF8))
@@ -125,7 +125,8 @@ namespace Kuasha
             // smart suggestions: typed roman -> what ends up in the document
             string[,] smart = {
                 {"Kabbik", "কাব্যিক"}, {"kabbo", "কাব্য"}, {"shotto", "সত্য"}, {"moddho", "মধ্য"}, {"bakko", "বাক্য"}, {"mittha", "মিথ্যা"}, {"shikkha", "শিক্ষা"},
-                {"abba", "আব্বা"}, {"uttor", "উত্তর"}, {"juddho", "যুদ্ধ"}, {"bidda", "বিদ্যা"}, {"sobbhota", "সভ্যতা"}, {"mukkho", "মুখ্য"}, {"obbhas", "অভ্যাস"}, {"songkha", "সংখ্যা"}, {"icche", "ইচ্ছে"}, {"buddhi", "বুদ্ধি"}, {"dabbik", "দাব্যিক"}, {"dhakka", "ধাক্কা"},
+                {"abba", "আব্বা"}, {"songroho", "সংগ্রহ"}, {"bongo", "বঙ্গ"}, {"mongol", "মঙ্গল"}, {"songe", "সঙ্গে"}, {"rongin", "রঙিন"}, {"beautiful", "বিউটিফুল"}, {"people", "পিপল"}, {"because", "বিকজ"}, {"knowledge", "নলেজ"}, {"through", "থ্রু"}, {"make", "মাকে"}, {"rate", "রাতে"}, {"more", "মরে"}, {"kobita", "কবিতা"}, {"pulTi", "পুল্টি"}, {"pulti", "পুলটি"}, {"GitHub", "গিটহাব"}, {"balti", "বালতি"}, {"ulTa", "উল্টা"}, {"koThin", "কঠিন"}, {"biShoy", "বিষয়"}, {"kOI", "কৈ"}, {"bOU", "বৌ"}, {"Ora", "ওরা"}, {"Tar", "তার"},
+                {"suggestion", "সাজেশন"}, {"social", "সোশ্যাল"}, {"status", "স্ট্যাটাস"}, {"agey", "আগে"}, {"hotey", "হতে"}, {"baad", "বাদ"}, {"aro", "আরো"}, {"kokhono", "কখনো"}, {"emonki", "এমনকি"}, {"mehman", "মেহমান"}, {"lokjon", "লোকজন"}, {"shondhay", "সন্ধ্যায়"}, {"sobbho", "সভ্য"}, {"sahajjo", "সাহায্য"}, {"o", "ও"}, {"AI", "AI"}, {"Ta", "টা"}, {"Tumi", "তুমি"}, {"tal", "তাল"}, {"he", "হে"}, {"ar", "আর"}, {"kokhon", "কখন"}, {"hoya", "হওয়া"}, {"songram", "সংগ্রাম"}, {"songothon", "সংগঠন"}, {"bongobondhu", "বঙ্গবন্ধু"}, {"gonga", "গঙ্গা"}, {"shiksha", "শিক্ষা"}, {"poriksha", "পরীক্ষা"}, {"bebohar", "ব্যবহার"}, {"bepar", "ব্যাপার"}, {"byabohar", "ব্যবহার"}, {"shojjo", "সহ্য"}, {"songrokkhon", "সংরক্ষণ"}, {"bangali", "বাঙালি"}, {"uttor", "উত্তর"}, {"juddho", "যুদ্ধ"}, {"bidda", "বিদ্যা"}, {"sobbhota", "সভ্যতা"}, {"mukkho", "মুখ্য"}, {"obbhas", "অভ্যাস"}, {"songkha", "সংখ্যা"}, {"icche", "ইচ্ছে"}, {"buddhi", "বুদ্ধি"}, {"dabbik", "দাব্যিক"}, {"dhakka", "ধাক্কা"},
                 {"sundr", "সুন্দর"}, {"bangladsh", "বাংলাদেশ"}, {"prithbi", "পৃথিবী"}, {"dhonnbad", "ধন্যবাদ"}, {"shadhinota", "স্বাধীনতা"}, {"porikha", "পরীক্ষা"},
                 {"shobder", "শব্দের"}, {"boier", "বইয়ের"}, {"maer", "মায়ের"}, {"shobdo", "শব্দ"}, {"shobai", "সবাই"}, {"shobar", "সবার"}, {"bondhuder", "বন্ধুদের"}, {"rakib", "রাকিব"}, {"tisha", "তিশা"},
                 {"amra", "আমরা"}, {"kosto", "কষ্ট"}, {"tomar", "তোমার"}, {"manush", "মানুষ"}, {"dhonnobad", "ধন্যবাদ"},
@@ -274,7 +275,7 @@ namespace Kuasha
                 Eq("shift o", Phonetic.Convert("O"), "ো"); Eq("shift e", Phonetic.Convert("E"), "ে"); Eq("shift ou", Phonetic.Convert("OU"), "ৌ");
                 Eq("shift a", Phonetic.Convert("A"), "া"); Eq("shift oi", Phonetic.Convert("OI"), "ৈ"); Eq("shift i", Phonetic.Convert("I"), "ি"); Eq("shift u", Phonetic.Convert("U"), "ু"); Eq("kI", Phonetic.Convert("kI"), "কী"); Eq("kU", Phonetic.Convert("kU"), "কূ");
                 Eq("shift i alone", dict.Build("I", true).Full[0], "ি"); Eq("shift u alone", dict.Build("U", true).Full[0], "ু");
-                Eq("kar after vowel", Phonetic.Convert("aE"), "আে"); Eq("kar after cons", Phonetic.Convert("kO"), "কো"); Eq("kE", Phonetic.Convert("kE"), "কে");
+                Eq("avro caps in a word", Phonetic.Convert("khaOa"), "খাও\u09DFা"); Eq("avro Ora", Phonetic.Convert("Ora"), "ওরা"); Eq("avro Id", Phonetic.Convert("Id"), "ঈদ"); Eq("avro OUShodh", Phonetic.Convert("OUShodh"), "ঔষধ"); Eq("solo O", Phonetic.Convert("O"), "ো"); Eq("solo OI", Phonetic.Convert("OI"), "ৈ"); Eq("solo I", Phonetic.Convert("I"), "ি"); Eq("avro kI", Phonetic.Convert("kI"), "কী"); Eq("avro jNG", Phonetic.Convert("jNGan"), "জ্ঞান"); Eq("avro kSh", Phonetic.Convert("kShoma"), "ক্ষমা"); Eq("avro NGc", Phonetic.Convert("oNGcol"), "অঞ্চল"); Eq("avro rri", Phonetic.Convert("krriShok"), "কৃষক"); Eq("avro w", Phonetic.Convert("bishwo"), "বিশ্ব"); Eq("kar after cons", Phonetic.Convert("kO"), "কো"); Eq("kE", Phonetic.Convert("kE"), "কে");
                 Eq("full o", Phonetic.Convert("OO"), "ও"); Eq("full oi", Phonetic.Convert("OOI"), "ঐ"); Eq("full ou", Phonetic.Convert("OOU"), "ঔ"); Eq("long i sign", Phonetic.Convert("II"), "ী"); Eq("long u sign", Phonetic.Convert("UU"), "ূ"); Eq("full ii", Phonetic.Convert("III"), "ঈ"); Eq("full uu", Phonetic.Convert("UUU"), "ঊ");
                 Eq("kII", Phonetic.Convert("kII"), "কী"); Eq("II alone", dict.Build("II", true).Full[0], "ী"); Eq("UU alone", dict.Build("UU", true).Full[0], "ূ"); Eq("eid", dict.Build("eid", true).Full[0], "ঈদ");
                 Eq("capital Ami", dict.Build("Ami", true).Full[0], "আমি"); Eq("capital Ekta", dict.Build("Ekta", true).Full[0], "একটা");

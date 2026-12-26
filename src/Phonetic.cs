@@ -80,6 +80,16 @@ namespace Kuasha
             K("ঋ ৃ", "ri"); K("এ", "E"); K("ে", "e"); K("ও", "o"); K("ো", ""); K("ঁ ঃ \u200C \u200D \u09BC", "");
         }
 
+        /// <summary>Shift + vowel typed by itself (O, OI, I, II) gives the bare sign. Inside a word the capitals follow Avro: Ora = ওরা, Id = ঈদ, khaOya = খাওয়া.</summary>
+        static bool SoloCaps(string s, int i)
+        {
+            int a = i, b = i;
+            while (a > 0 && IsLetter(s[a - 1])) a--;
+            while (b < s.Length && IsLetter(s[b])) b++;
+            for (int k = a; k < b; k++) if ("AEIOU".IndexOf(s[k]) < 0) return false;
+            return true;
+        }
+
         static bool IsLetter(char c) { return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z'); }
         static bool IsDigit(char c) { return c >= '0' && c <= '9'; }
         static bool IsVowelLetter(char c) { return "aeiouAEIOU".IndexOf(c) >= 0; }
@@ -166,11 +176,11 @@ namespace Kuasha
                         else if (prev == Prev.Vowel && prevTok != "a") sb.Append(YY).Append("া");
                         else sb.Append("আ");
                     }
-                    else if (key == "I" && prev != Prev.Cons) sb.Append("ি");      // Shift+i on its own: the short sign
-                    else if (key == "U" && prev != Prev.Cons) sb.Append("ু");
-                    else if (key == "II" && prev != Prev.Cons) sb.Append("ী");     // twice: the long sign on its own
-                    else if (key == "UU" && prev != Prev.Cons) sb.Append("ূ");
-                    else sb.Append(prev == Prev.Cons || ForceKar(key) ? t.b : t.a);
+                    else if (key == "I" && prev != Prev.Cons && SoloCaps(s, i)) sb.Append("ি");      // Shift+i on its own: the short sign
+                    else if (key == "U" && prev != Prev.Cons && SoloCaps(s, i)) sb.Append("ু");
+                    else if (key == "II" && prev != Prev.Cons && SoloCaps(s, i)) sb.Append("ী");     // twice: the long sign on its own
+                    else if (key == "UU" && prev != Prev.Cons && SoloCaps(s, i)) sb.Append("ূ");
+                    else sb.Append(prev == Prev.Cons || (ForceKar(key) && SoloCaps(s, i)) ? t.b : t.a);
                     prev = Prev.Vowel; prevTok = key;
                 }
                 else if (t.kind == Kind.Cons)
@@ -253,11 +263,14 @@ namespace Kuasha
                 else if (nx == HAS && c == 'ঙ' && nx2 == 'গ') { k = "N"; i += 2; }
                 else if (nx == HAS && c == 'হ' && (nx2 == 'ন' || nx2 == 'ণ')) { k = "nh"; i += 2; }      // চিহ্ন is said chinho
                 else if (nx == HAS && c == 'হ' && nx2 == 'ম') { k = "mh"; i += 2; }
+                else if (c == 'ং' && nx == 'গ') { k = "N"; i += 1; }                                     // সংগ্রহ is typed songroho: one g
+                else if (i > 0 && nx == HAS && c == 'হ' && nx2 == 'য') { k = "j"; i += 2; }               // সহ্য is said shojjho
+                else if (nx == HAS && c == 'জ' && nx2 == 'ঝ') { k = "j"; i += 2; }
                 else if (c == HAS)
                 {
                     char p = i > 0 ? w[i - 1] : '\0';
                     bool dbl = false;
-                    if (p == 'র') continue;                                   // reph: the next letter is said in full (দুর্বল, সূর্য)
+                    if (p == 'র' && !(i >= 2 && w[i - 2] == HAS)) continue;                                   // reph: the next letter is said in full (দুর্বল, সূর্য)
                     if (nx == 'য') { i++; dbl = true; }
                     else if (nx == 'ব' && p != 'ম' && p != 'ব' && p != 'ল') { i++; dbl = true; }
                     else if (nx == 'ম' && (p == 'ত' || p == 'দ')) i++;

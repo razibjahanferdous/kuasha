@@ -167,11 +167,11 @@ namespace Kuasha
         Rectangle[] rects = new Rectangle[0]; Rectangle bodyRect, titleRect, footRect;
         int hover = -1;
         Action<int> onPick;
-        readonly Font fT = new Font("Segoe UI", 9f), fB = new Font("Nirmala UI", 11.5f), fR = new Font("Nirmala UI", 10.5f), fK = new Font("Segoe UI Semibold", 9f);
+        readonly Font fT = new Font("Segoe UI", 9f), fB = Theme.Bn(11.5f), fR = Theme.Bn(10.5f), fK = new Font("Segoe UI Semibold", 9f);
         Rectangle anchor; bool known;
         const TextFormatFlags Wrap = TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis;
 
-        public ActionMenu() { BackColor = Color.White; }
+        public ActionMenu() { BackColor = Theme.Card; }
         public bool Busy { get { return rows.Count == 0 && IsUp; } }
         public int RowCount { get { return rows.Count; } }
 
@@ -221,31 +221,31 @@ namespace Kuasha
 
         protected override void OnPaint(PaintEventArgs e)
         {
-            Graphics g = e.Graphics; g.SmoothingMode = SmoothingMode.AntiAlias; g.Clear(Color.White);
+            Graphics g = e.Graphics; g.SmoothingMode = SmoothingMode.AntiAlias; BackColor = Theme.Card; g.Clear(Theme.Card);
             // a misty header with the mark, then the choices on white
             var head = new Rectangle(0, 0, Width, titleRect.Bottom + S(9));
             g.SetClip(head); Theme.Fog(g, new Rectangle(0, 0, Width, S(120))); g.ResetClip();
             var mark = new Rectangle(S(12), (head.Height - S(20)) / 2, S(20), S(20));
             using (var b = new SolidBrush(Theme.Mint)) g.FillEllipse(b, mark);
             Theme.Ka(g, mark, Theme.OnMint, 0.52f);
-            Theme.Stroke(g, new Rectangle(0, 0, Width - 1, Height - 1), S(12), Color.FromArgb(190, 204, 201));
+            Theme.Stroke(g, new Rectangle(0, 0, Width - 1, Height - 1), S(12), Theme.Dark ? Theme.Line : Color.FromArgb(190, 204, 201));
             TextRenderer.DrawText(g, title, fT, new Rectangle(mark.Right + S(9), 0, Width - mark.Right - S(20), head.Height), Theme.OnDark, TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
             if (!bodyRect.IsEmpty)
             {
                 Theme.Fill(g, bodyRect, S(9), Theme.Mist);
-                TextRenderer.DrawText(g, body, fB, Rectangle.Inflate(bodyRect, -S(8), -S(6)), Color.FromArgb(25, 28, 32), Wrap);
+                TextRenderer.DrawText(g, body, fB, Rectangle.Inflate(bodyRect, -S(8), -S(6)), Theme.Text, Wrap);
             }
             for (int i = 0; i < rects.Length; i++)
             {
                 Rectangle r = rects[i];
-                if (i == hover) Theme.Fill(g, r, S(8), Color.FromArgb(240, 248, 246));
+                if (i == hover) Theme.Fill(g, r, S(8), Theme.Dark ? Theme.Soft : Color.FromArgb(240, 248, 246));
                 var chip = new Rectangle(r.X + S(6), r.Y + S(5), S(20), S(20));
                 Theme.Fill(g, chip, S(6), i == hover ? Theme.Teal : Theme.Soft);
                 TextRenderer.DrawText(g, (i + 1).ToString(), fK, chip, i == hover ? Theme.OnTeal : Theme.TealDark, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
-                TextRenderer.DrawText(g, rows[i], fR, new Rectangle(r.X + S(34), r.Y + S(5), r.Width - S(40), r.Height - S(8)), Color.FromArgb(25, 28, 32), Wrap);
+                TextRenderer.DrawText(g, rows[i], fR, new Rectangle(r.X + S(34), r.Y + S(5), r.Width - S(40), r.Height - S(8)), Theme.Text, Wrap);
             }
             if (!footRect.IsEmpty)
-                TextRenderer.DrawText(g, foot, fT, footRect, Color.FromArgb(140, 145, 150), TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
+                TextRenderer.DrawText(g, foot, fT, footRect, Theme.Muted, TextFormatFlags.NoPrefix | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
         }
 
         protected override void OnMouseMove(MouseEventArgs e)
@@ -271,7 +271,7 @@ namespace Kuasha
         readonly Dictionary<string, bool> apps = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
         Native.WinEventProc winProc; IntPtr winHook;
         string curApp, selText; int aiGen;
-        Hot hkAct, hkDict;
+        Hot hkAct, hkDict, hkStyle;
         bool ctrlHold, ctrlDown;
         readonly System.Windows.Forms.Timer holdTimer = new System.Windows.Forms.Timer();
 

@@ -14,7 +14,7 @@ using Microsoft.Win32;
 [assembly: System.Reflection.AssemblyProduct("Kuasha")]
 [assembly: System.Reflection.AssemblyCompany("Razib Jahan Ferdous")]
 [assembly: System.Reflection.AssemblyCopyright("Developer: Razib Jahan Ferdous")]
-[assembly: System.Reflection.AssemblyVersion("1.0.0.0")]
+[assembly: System.Reflection.AssemblyVersion("2.0.0.0")]
 
 namespace Kuasha
 {
@@ -37,6 +37,7 @@ namespace Kuasha
             public int cbSize, flags; public IntPtr hwndActive, hwndFocus, hwndCapture, hwndMenuOwner, hwndMoveSize, hwndCaret; public RECT rcCaret;
         }
 
+        [DllImport("dwmapi.dll")] public static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
         [DllImport("user32.dll", SetLastError = true)] public static extern IntPtr SetWindowsHookEx(int id, HookProc fn, IntPtr mod, uint thread);
         [DllImport("user32.dll")] public static extern bool UnhookWindowsHookEx(IntPtr h);
         [DllImport("user32.dll")] public static extern IntPtr CallNextHookEx(IntPtr h, int n, IntPtr w, IntPtr l);
@@ -122,10 +123,13 @@ namespace Kuasha
     {
         public bool Bangla = true, ShowBar = true, Smart = true, TabCycle = true, FirstRun = true, Arrows = true;
         public bool Completions = true, Dari = true, Digits = true, Toast = true, Context = true;
-        public string Theme = "kuasha", CDark = "", CAccent = "", CHigh = "";
+        public string Theme = "kuasha", CDark = "", CAccent = "", CHigh = "", Mode = "auto", BnFont = "Nirmala UI", BarSkin = "plain", BarImage = "";
+        public bool BarAnim = true, Festive = true, StyleFont = true, Emoji = true, BarBottom = false, Sounds = false, Particles = true, Stats = true, DailyWord = true, Textures = true, Latin = true, LearnPairs = true;
+        public string NightSkin = "";
+        public string Dir { get { return Path.GetDirectoryName(file); } }
         public string Hotkey = "F12", StartMode = "last";
         public bool PerApp = true;
-        public string ActKey = "Ctrl+Alt+Space", DictKey = "Ctrl", SpeechKey = "", SpeechModel = "gemini-helium";
+        public string StyleKey = "Ctrl+Alt+T", ActKey = "Ctrl+Alt+Space", DictKey = "Ctrl", SpeechKey = "", SpeechModel = "gemini-helium";
         public int BarSize = 1;
         readonly string file;
         public Settings(string dir)
@@ -154,12 +158,30 @@ namespace Kuasha
                         case "context": Context = b; break;
                         case "theme": if (v.Length > 0) Theme = v; break;
                         case "cdark": CDark = v; break;
+                        case "barimage": BarImage = v; break;
+                        case "baranim": BarAnim = b; break;
+                        case "festive": Festive = b; break;
+                        case "stylefont": StyleFont = b; break;
+                        case "emoji": Emoji = b; break;
+                        case "sounds": Sounds = b; break;
+                        case "particles": Particles = b; break;
+                        case "stats": Stats = b; break;
+                        case "dailyword": DailyWord = b; break;
+                        case "textures": Textures = b; break;
+                        case "latin": Latin = b; break;
+                        case "learnpairs": LearnPairs = b; break;
+                        case "barbottom": BarBottom = b; break;
+                        case "nightskin": NightSkin = v; break;
+                        case "barskin": if (Array.IndexOf(Kuasha.BarLook.Skins, v) >= 0) BarSkin = v; break;
+                        case "bnfont": if (v.Length > 0) BnFont = v; break;
+                        case "mode": if (v == "light" || v == "dark" || v == "auto") Mode = v; break;
                         case "caccent": CAccent = v; break;
                         case "chigh": CHigh = v; break;
                         case "hotkey": Hotkey = v; break;
                         case "start": StartMode = v; break;
                         case "perapp": PerApp = b; break;
                         case "actkey": ActKey = v; break;
+                        case "stylekey": StyleKey = v; break;
                         case "dictkey": DictKey = v; break;
                         case "speechkey": SpeechKey = v; break;
                         case "speechmodel": if (v.Length > 0) SpeechModel = v; break;
@@ -177,8 +199,8 @@ namespace Kuasha
                 File.WriteAllText(file, "bangla=" + B(Bangla) + "\r\nbar=" + B(ShowBar) + "\r\nsmart=" + B(Smart) + "\r\ntab=" + B(TabCycle) +
                     "\r\nfirstrun=" + B(FirstRun) + "\r\ncompletions=" + B(Completions) + "\r\ndari=" + B(Dari) + "\r\ndigits=" + B(Digits) +
                     "\r\ntoast=" + B(Toast) + "\r\nhotkey=" + Hotkey + "\r\nstart=" + StartMode + "\r\nbarsize=" + BarSize +
-                    "\r\nperapp=" + B(PerApp) + "\r\narrows=" + B(Arrows) + "\r\nactkey=" + ActKey + "\r\ndictkey=" + DictKey + "\r\nspeechmodel=" + SpeechModel +
-                    "\r\ncontext=" + B(Context) + "\r\ntheme=" + Theme + "\r\ncdark=" + CDark + "\r\ncaccent=" + CAccent + "\r\nchigh=" + CHigh + "\r\nspeechkey=" + SpeechKey + "\r\n");
+                    "\r\nperapp=" + B(PerApp) + "\r\narrows=" + B(Arrows) + "\r\nactkey=" + ActKey + "\r\nstylekey=" + StyleKey + "\r\ndictkey=" + DictKey + "\r\nspeechmodel=" + SpeechModel +
+                    "\r\ncontext=" + B(Context) + "\r\nmode=" + Mode + "\r\nbarskin=" + BarSkin + "\r\nbarimage=" + BarImage + "\r\nbaranim=" + B(BarAnim) + "\r\nfestive=" + B(Festive) + "\r\nstylefont=" + B(StyleFont) + "\r\nemoji=" + B(Emoji) + "\r\nsounds=" + B(Sounds) + "\r\nparticles=" + B(Particles) + "\r\nstats=" + B(Stats) + "\r\ndailyword=" + B(DailyWord) + "\r\ntextures=" + B(Textures) + "\r\nlatin=" + B(Latin) + "\r\nlearnpairs=" + B(LearnPairs) + "\r\nbarbottom=" + B(BarBottom) + "\r\nnightskin=" + NightSkin + "\r\nbnfont=" + BnFont + "\r\ntheme=" + Theme + "\r\ncdark=" + CDark + "\r\ncaccent=" + CAccent + "\r\nchigh=" + CHigh + "\r\nspeechkey=" + SpeechKey + "\r\n");
             }
             catch { }
         }
@@ -233,33 +255,132 @@ namespace Kuasha
         BarLook.Lay lay = new BarLook.Lay { Rects = new Rectangle[0] }; bool hint;
         Font fB; readonly Font fR;
         public Action<int> Picked;
-        public void SetTextSize(int level) { fB = new Font("Nirmala UI", BarLook.Sizes[Math.Max(0, Math.Min(2, level))]); }
+        public void SetTextSize(int level) { fB = Theme.Bn(BarLook.Sizes[Math.Max(0, Math.Min(2, level))], BarLook.Heavy ? FontStyle.Bold : FontStyle.Regular); }
+        /// <summary>Stay at the bottom of the screen and do not follow the cursor.</summary>
+        public static bool Docked;
+        /// <summary>Told when the chosen suggestion changes.</summary>
+        public Action Moved;
         public static Color Accent { get { return Theme.TealDark; } }
 
         public BarForm()
         {
-            BackColor = Theme.Ink;
-            fB = new Font("Nirmala UI", 13f); fR = new Font("Segoe UI", 9f);
+            BackColor = Theme.BarBg;
+            fB = Theme.Bn(13f); fR = new Font("Segoe UI", 9f);
         }
 
+        /// <summary>How many suggestions show at once; the arrows bring the rest into view.</summary>
+        public static int Page = 6;
+        int top, absSel = -1, total, before;
         public void SetContent(string r, List<string> list, List<bool> comp, int selected, bool showHint)
         {
+            bool moved = IsUp && r == roman && list.Count == total && selected != absSel;
+            if (r != roman || list.Count != total) top = 0;
+            absSel = selected; total = list.Count;
+            if (list.Count > Page)
+            {
+                // a window on a longer list: it slides so the chosen word stays in view, with a small arrow where more words wait
+                if (selected < top) top = selected;
+                if (selected >= top + Page) top = selected - Page + 1;
+                top = Math.Max(0, Math.Min(top, list.Count - Page));
+                var vis = new List<string>(Page + 2); var vc = new List<bool>(Page + 2);
+                before = top > 0 ? 1 : 0;
+                if (before == 1) { vis.Add("\u2039"); vc.Add(true); }
+                for (int i = top; i < top + Page; i++) { vis.Add(list[i]); vc.Add(comp[i]); }
+                if (top + Page < list.Count) { vis.Add("+" + (list.Count - top - Page) + " \u203A"); vc.Add(true); }
+                list = vis; comp = vc; selected = selected - top + before;
+            }
+            else { top = 0; before = 0; }
             roman = r; items = list; isComp = comp; sel = selected; hint = showHint && list.Count > 1;
+            if (moved) { if (Animate) StartKick(); if (Moved != null) Moved(); }
             lay = BarLook.Measure(roman, items, fB, fR, sc, hint);
-            if (Size != lay.Size) { Size = lay.Size; RoundWindow(S(11)); }
-            Invalidate();
+            Redraw();
         }
 
+        protected override CreateParams CreateParams
+        {
+            // a layered window: every pixel carries its own see-through value, so the bar can have any shape and a real shadow
+            get { CreateParams cp = base.CreateParams; cp.ExStyle |= 0x80000; cp.ClassStyle &= ~0x20000; return cp; }
+        }
+        [StructLayout(LayoutKind.Sequential)] struct PT { public int X, Y; }
+        [StructLayout(LayoutKind.Sequential, Pack = 1)] struct BLEND { public byte Op, Flags, Alpha, Format; }
+        [DllImport("user32.dll")] static extern bool UpdateLayeredWindow(IntPtr hwnd, IntPtr dst, IntPtr pos, ref PT size, IntPtr src, ref PT srcPos, int key, ref BLEND blend, int flags);
+        [DllImport("user32.dll")] static extern IntPtr GetDC(IntPtr hwnd);
+        [DllImport("user32.dll")] static extern int ReleaseDC(IntPtr hwnd, IntPtr dc);
+        [DllImport("gdi32.dll")] static extern IntPtr CreateCompatibleDC(IntPtr dc);
+        [DllImport("gdi32.dll")] static extern bool DeleteDC(IntPtr dc);
+        [DllImport("gdi32.dll")] static extern IntPtr SelectObject(IntPtr dc, IntPtr h);
+        [DllImport("gdi32.dll")] static extern bool DeleteObject(IntPtr h);
+
+        /// <summary>Moving to another suggestion makes the bar react for a moment.</summary>
+        public static bool Animate = true;
+        System.Windows.Forms.Timer anim; Stopwatch clock;
+        void StartKick()
+        {
+            if (anim == null)
+            {
+                anim = new System.Windows.Forms.Timer(); anim.Interval = 16; clock = new Stopwatch();
+                anim.Tick += delegate
+                {
+                    float t = clock.ElapsedMilliseconds / 220f;
+                    if (t >= 1 || !IsUp) { BarLook.Kick = 0; anim.Stop(); } else BarLook.Kick = (1 - t) * (1 - t);
+                    if (IsUp) Redraw();
+                };
+            }
+            BarLook.Kick = 1; clock.Restart(); anim.Start();
+        }
+
+        public Bitmap Snapshot() { return BarLook.Compose(lay, roman, items, isComp, sel, fB, fR, sc, hint); }
+
+        /// <summary>Draws the bar again and hands the picture to Windows.</summary>
+        public void Redraw()
+        {
+            if (lay.Size.Width <= 0 || lay.Size.Height <= 0) return;
+            if (Size != lay.Size) Size = lay.Size;
+            try { using (Bitmap bmp = Snapshot()) Push(Handle, bmp); } catch (Exception ex) { Program.LogError(ex); }
+        }
+        /// <summary>Gives a layered window its picture, see-through parts and all.</summary>
+        public static void Push(IntPtr handle, Bitmap bmp)
+        {
+            IntPtr screen = IntPtr.Zero, mem = IntPtr.Zero, hb = IntPtr.Zero, old = IntPtr.Zero;
+            try
+            {
+                screen = GetDC(IntPtr.Zero); mem = CreateCompatibleDC(screen);
+                hb = bmp.GetHbitmap(Color.FromArgb(0)); old = SelectObject(mem, hb);
+                var size = new PT { X = bmp.Width, Y = bmp.Height }; var zero = new PT();
+                var blend = new BLEND { Op = 0, Flags = 0, Alpha = 255, Format = 1 };
+                UpdateLayeredWindow(handle, screen, IntPtr.Zero, ref size, mem, ref zero, 0, ref blend, 2);
+            }
+            finally
+            {
+                if (old != IntPtr.Zero) SelectObject(mem, old);
+                if (hb != IntPtr.Zero) DeleteObject(hb);
+                if (mem != IntPtr.Zero) DeleteDC(mem);
+                if (screen != IntPtr.Zero) ReleaseDC(IntPtr.Zero, screen);
+            }
+        }
+
+        static bool winStrip; static int winStripAt = -100000;
+        /// <summary>True when Windows shows its own word suggestions while typing on a real keyboard. Asked again every half minute.</summary>
+        static bool WinStrip()
+        {
+            int now = Environment.TickCount;
+            if (now - winStripAt < 30000 && now >= winStripAt) return winStrip;
+            winStripAt = now; winStrip = false;
+            try { object v = Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Input\Settings", "EnableHwkbTextPrediction", 0); winStrip = v is int && (int)v != 0; } catch { }
+            return winStrip;
+        }
         public void Place(Rectangle caret, bool known)
         {
             Rectangle wa = Screen.FromRectangle(caret).WorkingArea;
             int x, y;
-            if (known)
+            if (Docked) { x = wa.Left + (wa.Width - Width) / 2; y = wa.Bottom - Height - S(10) + lay.Pad; }
+            else if (known)
             {
-                x = caret.Left; y = caret.Bottom + S(6);
-                if (y + Height > wa.Bottom) y = caret.Top - Height - S(6);
+                x = caret.Left - lay.Pad; y = caret.Bottom + S(6) - lay.Pad;
+                // no room below: go above the line, and above Windows' own suggestion strip when that is switched on (it sits right over the caret and always wins)
+                if (y + Height - lay.Pad > wa.Bottom) y = caret.Top - Height + lay.Pad - S(6) - (WinStrip() ? S(56) : 0);
             }
-            else { x = caret.Left + (caret.Width - Width) / 2; y = caret.Bottom - Height - S(56); }
+            else { x = caret.Left + (caret.Width - Width) / 2; y = caret.Bottom - Height - S(56) - (WinStrip() ? S(56) : 0); }
             x = Math.Max(wa.Left + 2, Math.Min(x, wa.Right - Width - 2));
             y = Math.Max(wa.Top + 2, Math.Min(y, wa.Bottom - Height - 2));
             ShowAt(x, y, Width, Height);
@@ -267,56 +388,82 @@ namespace Kuasha
 
         protected override void OnPaint(PaintEventArgs e)
         {
-            e.Graphics.Clear(Theme.Ink);
-            BarLook.Paint(e.Graphics, Point.Empty, lay, roman, items, isComp, sel, fB, fR, sc, hint);
+            // nothing: a layered window is drawn by Redraw
         }
 
         protected override void OnMouseDown(MouseEventArgs e)
         {
             for (int i = 0; i < lay.Rects.Length; i++)
-                if (lay.Rects[i].Contains(e.Location)) { if (Picked != null) Picked(i); return; }
+                if (lay.Rects[i].Contains(e.Location))
+                {
+                    // the little arrows at either end step to the next hidden word
+                    int at = total > Page ? (i < before ? top - 1 : Math.Min(total - 1, top + i - before)) : i;
+                    if (Picked != null) Picked(at); return;
+                }
         }
     }
 
     /// <summary>Brief "বাংলা / English" notice when the mode changes.</summary>
     class ToastForm : FloatForm
     {
-        string big = "", small = ""; readonly Font fB, fS; readonly System.Windows.Forms.Timer timer;
+        string big = "", small = "", face; Font fB; readonly Font fS; readonly System.Windows.Forms.Timer timer; bool lit;
         public ToastForm()
         {
-            fB = new Font("Nirmala UI", 15f, FontStyle.Bold); fS = new Font("Segoe UI", 9f);
-            BackColor = Theme.Ink; Opacity = 0.97;
+            fS = new Font("Segoe UI", 9f);
             timer = new System.Windows.Forms.Timer(); timer.Interval = 1100;
             timer.Tick += delegate { timer.Stop(); HideNow(); };
         }
-        bool lit;
-        public void Flash(string title, string sub, bool on)
+        protected override CreateParams CreateParams
         {
-            big = title; small = sub.Length > 110 ? sub.Substring(0, 110) + "…" : sub; lit = on; BackColor = Theme.Ink;
-            int w = Math.Max(Theme.W(big, fB), Theme.W(small, fS)) + S(110);
-            int h = S(72);
-            Rectangle wa = Screen.FromPoint(Cursor.Position).WorkingArea;
-            if (Size != new Size(w, h)) { Size = new Size(w, h); RoundWindow(h / 2); }
-            Invalidate();
-            ShowAt(wa.Left + (wa.Width - w) / 2, wa.Bottom - h - S(70), w, h);
+            // layered, like the bar, so the pop-up can take the shape of the style
+            get { CreateParams cp = base.CreateParams; cp.ExStyle |= 0x80000; cp.ClassStyle &= ~0x20000; return cp; }
+        }
+        /// <summary>The pop-up as a picture, cut from the same cloth as the suggestion bar.</summary>
+        public Bitmap Snapshot()
+        {
+            if (fB == null || face != Theme.BnFont) { face = Theme.BnFont; fB = Theme.Bn(15f, FontStyle.Bold); }
+            int P = BarLook.Pad(sc), ex = BarLook.Inset(sc), dot = S(38), x0 = P + ex + S(13), tx = x0 + dot + S(13);
+            int w = tx + Math.Max(Theme.W(big, fB), Theme.W(small, fS)) + S(24) + ex + P, h = S(64) + P * 2;
+            Color ink, dim;
+            Bitmap bmp = BarLook.Plate(w, h, sc, out ink, out dim);
+            using (Graphics g = Graphics.FromImage(bmp))
+            {
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                // the mark: solid when Bangla is on, faint when it is off
+                var d = new Rectangle(x0, (h - dot) / 2, dot, dot);
+                using (var b = new SolidBrush(lit ? ink : Color.FromArgb(60, ink))) g.FillEllipse(b, d);
+                Theme.Ka(g, d, lit ? (Theme.IsLight(ink) ? Color.FromArgb(24, 24, 24) : Color.White) : ink, 0.5f);
+            }
+            const TextFormatFlags f = TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding | TextFormatFlags.SingleLine;
+            Color cInk = ink, cDim = dim;
+            BarLook.Write(bmp, delegate(Graphics g)
+            {
+                TextRenderer.DrawText(g, big, fB, new Rectangle(tx, P + S(6), w, S(32)), cInk, f);
+                TextRenderer.DrawText(g, small, fS, new Rectangle(tx + 1, P + S(37), w, S(20)), cDim, f);
+            });
+            return bmp;
+        }
+        public Bitmap Preview(string title, string sub, bool on) { big = title; small = sub; lit = on; return Snapshot(); }
+        public void Flash(string title, string sub, bool on, int stay = 1100)
+        {
+            timer.Interval = stay;
+            big = title; small = sub.Length > 110 ? sub.Substring(0, 110) + "\u2026" : sub; lit = on;
+            try
+            {
+                using (Bitmap bmp = Snapshot())
+                {
+                    Rectangle wa = Screen.FromPoint(Cursor.Position).WorkingArea;
+                    if (Size != bmp.Size) Size = bmp.Size;
+                    BarForm.Push(Handle, bmp);
+                    ShowAt(wa.Left + (wa.Width - bmp.Width) / 2, wa.Bottom - bmp.Height - S(58), bmp.Width, bmp.Height);
+                }
+            }
+            catch (Exception ex) { Program.LogError(ex); }
             timer.Stop(); timer.Start();
         }
         /// <summary>Like Flash, but stays until something else replaces or hides it.</summary>
         public void Hold(string title, string sub, bool on) { Flash(title, sub, on); timer.Stop(); }
-        protected override void OnPaint(PaintEventArgs e)
-        {
-            Graphics g = e.Graphics; g.SmoothingMode = SmoothingMode.AntiAlias;
-            var all = new Rectangle(0, 0, Width, Height);
-            if (lit) Theme.Fog(g, all); else g.Clear(Color.FromArgb(44, 52, 56));
-            // the mark: bright when Bangla is on, dimmed when it is off
-            var dot = new Rectangle(S(12), S(12), Height - S(24), Height - S(24));
-            using (var b = new SolidBrush(lit ? Theme.Mint : Color.FromArgb(84, 96, 100))) g.FillEllipse(b, dot);
-            Theme.Ka(g, dot, lit ? Theme.OnMint : Color.FromArgb(190, 200, 204), 0.5f);
-            const TextFormatFlags f = TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding | TextFormatFlags.SingleLine;
-            int x = dot.Right + S(14);
-            TextRenderer.DrawText(g, big, fB, new Rectangle(x, S(8), Width - x, S(34)), lit ? Theme.OnDark : Color.White, f);
-            TextRenderer.DrawText(g, small, fS, new Rectangle(x + 1, S(41), Width - x, S(20)), lit ? Theme.Tint : Color.FromArgb(190, 200, 204), f);
-        }
+        protected override void OnPaint(PaintEventArgs e) { }
     }
 
     class Chip : Control
@@ -327,9 +474,9 @@ namespace Kuasha
         {
             e.Graphics.SmoothingMode = SmoothingMode.AntiAlias; e.Graphics.Clear(Theme.Mist);
             var all = new Rectangle(0, 0, Width - 1, Height - 1);
-            Theme.Fill(e.Graphics, all, 9, Color.White); Theme.Stroke(e.Graphics, all, 9, Theme.Line);
+            Theme.Fill(e.Graphics, all, 9, Theme.Card); Theme.Stroke(e.Graphics, all, 9, Theme.Line);
             const TextFormatFlags f = TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix;
-            TextRenderer.DrawText(e.Graphics, bn, fB, new Rectangle(0, 2, Width, Height * 3 / 5), Color.FromArgb(25, 28, 32), f);
+            TextRenderer.DrawText(e.Graphics, bn, fB, new Rectangle(0, 2, Width, Height * 3 / 5), Theme.Text, f);
             TextRenderer.DrawText(e.Graphics, ro, fR, new Rectangle(0, Height * 3 / 5, Width, Height * 2 / 5 - 2), BarForm.Accent, f);
         }
     }
@@ -395,6 +542,33 @@ namespace Kuasha
         readonly Composer composer;
         readonly BarForm bar = new BarForm();
         readonly ToastForm toast = new ToastForm();
+        readonly SparkForm sparks = new SparkForm();
+        Stats stats; string home;
+        public Stats Stats { get { return stats; } }
+        public string Home { get { return home; } }
+        /// <summary>A word was finished: count it, and greet the day or a milestone.</summary>
+        void OnCommitted(string word)
+        {
+            try
+            {
+                string note = null, sub = null;
+                if (cfg.Stats)
+                {
+                    stats.Count();
+                    int at = Array.IndexOf(Stats.Marks, stats.Total);
+                    if (at >= 0) { note = stats.Total.ToString("N0") + " \u09B6\u09AC\u09CD\u09A6!"; sub = stats.Total == Stats.GoldAt ? "The Gold style is yours now. Find it in Appearance" : "Badge earned: " + Stats.MarkNames[at]; }
+                    if (stats.Total == Stats.GoldAt) Kuasha.BarLook.GoldLocked = false;
+                }
+                if (note == null && cfg.DailyWord && stats.WordDay != Stats.Now)
+                {
+                    stats.WordDay = Stats.Now; stats.Touch();
+                    string[] w = DailyWord.Today(home);
+                    if (w != null) { note = w[0]; sub = "\u0986\u099C\u0995\u09C7\u09B0 \u09B6\u09AC\u09CD\u09A6  \u00B7  " + w[1]; }
+                }
+                if (note != null) toast.Flash(note, sub, true, 6500);
+            }
+            catch (Exception ex) { Program.LogError(ex); }
+        }
         readonly NotifyIcon tray = new NotifyIcon();
         Icon icoBn, icoEn; string iconTheme = "";
         readonly Native.HookProc kbProc, msProc;
@@ -408,6 +582,8 @@ namespace Kuasha
         /// <summary>When set, the next key combination is reported here instead of being typed (used by Settings).</summary>
         public Action<string> Capture;
         readonly System.Windows.Forms.Timer rehook = new System.Windows.Forms.Timer();
+        public const string ShowEvent = "Kuasha.Keyboard.Show";
+        EventWaitHandle showEvent;
         const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
 
         public KuashaApp(string[] args)
@@ -420,12 +596,20 @@ namespace Kuasha
             dict.Load(dir);
             composer = new Composer(dict, new SendOut());
             composer.Changed = OnComposerChanged;
-            IntPtr force = bar.Handle; force = toast.Handle;
+            home = dir; stats = new Stats(dir); composer.Committed = OnCommitted;
+            Kuasha.BarLook.GoldLocked = cfg.Stats && stats.Total < Stats.GoldAt;
+            bar.Moved = delegate { if (cfg.Sounds) Sound.Play(Kuasha.BarLook.Skin); };
+            IntPtr force = bar.Handle; force = toast.Handle; force = sparks.Handle;
             bar.Picked = delegate(int i) { composer.Pick(i); };
 
-            Kuasha.Theme.Use(cfg.Theme, cfg.CDark, cfg.CAccent, cfg.CHigh); iconTheme = Kuasha.Theme.Hex(Kuasha.Theme.Teal);
-            icoBn = MakeIcon("ক", Kuasha.Theme.Teal, "Nirmala UI");
-            icoEn = MakeIcon("A", Color.FromArgb(96, 102, 110), "Segoe UI");
+            Kuasha.BarLook.Real = cfg.Textures; Kuasha.BarLook.Dress(cfg.BarSkin, cfg.NightSkin, cfg.Festive, cfg.StyleFont, cfg.BnFont, cfg.BarImage); BarForm.Animate = cfg.BarAnim; BarForm.Docked = cfg.BarBottom; Kuasha.Theme.Mode = cfg.Mode; Kuasha.Theme.Use(cfg.Theme, cfg.CDark, cfg.CAccent, cfg.CHigh); iconTheme = Kuasha.BarLook.Skin + Kuasha.Theme.Hex(Kuasha.Theme.Teal); dict.Emoji = cfg.Emoji;
+            Color ib, ig; Kuasha.BarLook.IconColors(out ib, out ig);
+            icoBn = MakeIcon("ক", ib, ig, "Nirmala UI");
+            icoEn = MakeIcon("A", Color.FromArgb(96, 102, 110), Color.White, "Segoe UI");
+            // night and festival styles arrive on their own
+            var dresser = new System.Windows.Forms.Timer(); dresser.Interval = 60000;
+            dresser.Tick += delegate { stats.Save(); dict.SaveMine(false); if (Kuasha.BarLook.Effective(cfg.BarSkin, cfg.NightSkin, cfg.Festive, DateTime.Now) != Kuasha.BarLook.Skin) ApplySettings(); };
+            dresser.Start();
             BuildMenu();
             ApplySettings();
             tray.MouseClick += delegate(object s, MouseEventArgs e) { if (e.Button == MouseButtons.Left) SetMode(!cfg.Bangla, true, false); };
@@ -450,14 +634,23 @@ namespace Kuasha
             if (cfg.FirstRun)
             {
                 cfg.FirstRun = false; cfg.Save();
+                SetAutoStart(true);          // a keyboard should be there after a restart; Settings can turn this off
                 ShowGuide();
             }
             else if (cfg.Toast) toast.Flash(cfg.Bangla ? "বাংলা" : "English", "Kuasha is running  -  " + cfg.Hotkey + " to switch", cfg.Bangla);
             if (openSettings) ShowSettings();
+            if (Array.IndexOf(args, "--install") >= 0) SetAutoStart(true);
+            EnsureShortcut();
+            try
+            {
+                showEvent = new EventWaitHandle(false, EventResetMode.AutoReset, ShowEvent);
+                ThreadPool.RegisterWaitForSingleObject(showEvent, delegate { Ui(delegate { ShowSettings(); }); }, null, -1, false);
+            }
+            catch { }
         }
 
         // ---------- tray ----------
-        static Icon MakeIcon(string text, Color bg, string font)
+        static Icon MakeIcon(string text, Color bg, Color fg, string font)
         {
             using (var bmp = new Bitmap(32, 32))
             {
@@ -467,7 +660,8 @@ namespace Kuasha
                     using (GraphicsPath p = FloatForm.Round(new Rectangle(0, 0, 31, 31), 7)) using (var b = new SolidBrush(bg)) g.FillPath(b, p);
                     using (var f = new Font(font, 20f, FontStyle.Bold, GraphicsUnit.Pixel))
                     using (var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
-                        g.DrawString(text, f, Brushes.White, new RectangleF(0, 1, 32, 32), sf);
+                    using (var ink = new SolidBrush(fg))
+                        g.DrawString(text, f, ink, new RectangleF(0, 1, 32, 32), sf);
                 }
                 return Icon.FromHandle(bmp.GetHicon());
             }
@@ -482,28 +676,51 @@ namespace Kuasha
             miMode.Font = new Font(miMode.Font, FontStyle.Bold);
             menu.Items.Add(miMode);
             menu.Items.Add(new ToolStripSeparator());
+            menu.Items.Add(Item("Next style    " + cfg.StyleKey, delegate { NextStyle(); }));
             menu.Items.Add(Item("Settings...", delegate { ShowSettings(); }));
             menu.Items.Add(Item("Smart tools (AI, dictation, Bijoy)...", delegate { ShowSettings(1); }));
             menu.Items.Add(Item("Typing guide...", delegate { ShowGuide(); }));
             menu.Items.Add(new ToolStripSeparator());
             var dev = new ToolStripMenuItem("Developer: Razib Jahan Ferdous"); dev.Enabled = false; menu.Items.Add(dev);
-            menu.Items.Add(Item("Exit Kuasha", delegate { composer.Commit(); Application.Exit(); }));
+            menu.Items.Add(Item("Exit Kuasha", delegate { composer.Commit(); stats.Save(); dict.SaveMine(true); Application.Exit(); }));
             tray.ContextMenuStrip = menu;
         }
 
         /// <summary>Push the current settings into the running keyboard.</summary>
+        /// <summary>Moves on to the next style, the way the style grid lists them.</summary>
+        public void NextStyle()
+        {
+            var ids = new List<string> { "plain:light", "plain:dark" };
+            foreach (string s in Kuasha.BarLook.Skins)
+            {
+                if (s == "plain" || (s == "custom" && cfg.BarImage.Length == 0) || (s == "gold" && Kuasha.BarLook.GoldLocked)) continue;
+                ids.Add(s);
+            }
+            string cur = cfg.BarSkin == "plain" ? (Kuasha.Theme.Dark ? "plain:dark" : "plain:light") : cfg.BarSkin;
+            string next = ids[(ids.IndexOf(cur) + 1) % ids.Count];
+            if (next.StartsWith("plain:")) { cfg.BarSkin = "plain"; cfg.Mode = next == "plain:dark" ? "dark" : "light"; } else cfg.BarSkin = next;
+            cfg.Save(); ApplySettings();
+            if (settingsForm != null && !settingsForm.IsDisposed) settingsForm.Restyle();
+            int i = Math.Max(0, Array.IndexOf(Kuasha.BarLook.Skins, cfg.BarSkin));
+            string bn = next == "plain:light" ? "সাদামাটা আলো" : next == "plain:dark" ? "সাদামাটা রাত" : Kuasha.BarLook.SkinBn[i];
+            string en = next == "plain:light" ? "Plain light" : next == "plain:dark" ? "Plain dark" : Kuasha.BarLook.SkinNames[i];
+            toast.Flash(bn, en + "  -  " + cfg.StyleKey + " for the next style", true, 1500);
+        }
+
         public void ApplySettings()
         {
             composer.Smart = cfg.Smart;
             dict.Completions = cfg.Completions; dict.UseContext = cfg.Context;
-            Kuasha.Theme.Use(cfg.Theme, cfg.CDark, cfg.CAccent, cfg.CHigh);
-            if (iconTheme != Kuasha.Theme.Hex(Kuasha.Theme.Teal))
+            dict.Emoji = cfg.Emoji; dict.Latin = cfg.Latin; dict.LearnPairs = cfg.LearnPairs; Kuasha.BarLook.GoldLocked = cfg.Stats && stats.Total < Stats.GoldAt;
+            Kuasha.BarLook.Real = cfg.Textures; Kuasha.BarLook.Dress(cfg.BarSkin, cfg.NightSkin, cfg.Festive, cfg.StyleFont, cfg.BnFont, cfg.BarImage); BarForm.Animate = cfg.BarAnim; BarForm.Docked = cfg.BarBottom;
+            Kuasha.Theme.Mode = cfg.Mode; Kuasha.Theme.Use(cfg.Theme, cfg.CDark, cfg.CAccent, cfg.CHigh);
+            if (iconTheme != Kuasha.BarLook.Skin + Kuasha.Theme.Hex(Kuasha.Theme.Teal))
             {
-                iconTheme = Kuasha.Theme.Hex(Kuasha.Theme.Teal); icoBn = MakeIcon("ক", Kuasha.Theme.Teal, "Nirmala UI");
+                Color ib, ig; Kuasha.BarLook.IconColors(out ib, out ig);
+                iconTheme = Kuasha.BarLook.Skin + Kuasha.Theme.Hex(Kuasha.Theme.Teal); icoBn = MakeIcon("ক", ib, ig, "Nirmala UI");
                 if (tray != null) tray.Icon = cfg.Bangla ? icoBn : icoEn;
                 if (settingsForm != null && !settingsForm.IsDisposed) settingsForm.Icon = icoBn;
             }
-            bar.Invalidate();
             Phonetic.DariOnDot = cfg.Dari; Phonetic.BanglaDigits = cfg.Digits;
             bar.SetTextSize(cfg.BarSize);
             hkCtrl = hkShift = hkAlt = false; hkVk = 0x7B;
@@ -517,6 +734,7 @@ namespace Kuasha
                 }
             }
             catch { cfg.Hotkey = "F12"; hkCtrl = hkShift = hkAlt = false; hkVk = 0x7B; }
+            hkStyle = Hot.Parse(cfg.StyleKey, "Ctrl+Alt+T");
             hkAct = Hot.Parse(cfg.ActKey, "Ctrl+Alt+Space"); ctrlHold = cfg.DictKey == "Ctrl"; hkDict = ctrlHold ? new Hot() : Hot.Parse(cfg.DictKey, "F8");
             if (!cfg.ShowBar) bar.HideNow();
             UpdateTray();
@@ -560,6 +778,37 @@ namespace Kuasha
             }
             catch { }
         }
+        /// <summary>Puts Kuasha in the Start menu (so it can be found and searched for), and keeps "start with Windows" pointing at this exe if the folder was moved.</summary>
+        static void EnsureShortcut()
+        {
+            string exe = Application.ExecutablePath;
+            try
+            {
+                using (RegistryKey k = Registry.CurrentUser.OpenSubKey(RunKey, true))
+                {
+                    string v = k == null ? null : k.GetValue("Kuasha") as string;
+                    if (v != null && v.IndexOf(exe, StringComparison.OrdinalIgnoreCase) < 0) k.SetValue("Kuasha", "\"" + exe + "\" --quiet");
+                }
+            }
+            catch { }
+            try
+            {
+                string lnk = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "Kuasha.lnk");
+                Type t = Type.GetTypeFromProgID("WScript.Shell"); if (t == null) return;
+                const System.Reflection.BindingFlags Call = System.Reflection.BindingFlags.InvokeMethod, Get = System.Reflection.BindingFlags.GetProperty, Set = System.Reflection.BindingFlags.SetProperty;
+                object sh = Activator.CreateInstance(t);
+                object sc = t.InvokeMember("CreateShortcut", Call, null, sh, new object[] { lnk });
+                Type st = sc.GetType();
+                string cur = st.InvokeMember("TargetPath", Get, null, sc, null) as string;
+                if (File.Exists(lnk) && string.Equals(cur, exe, StringComparison.OrdinalIgnoreCase)) return;
+                st.InvokeMember("TargetPath", Set, null, sc, new object[] { exe });
+                st.InvokeMember("WorkingDirectory", Set, null, sc, new object[] { Path.GetDirectoryName(exe) });
+                st.InvokeMember("Description", Set, null, sc, new object[] { "Kuasha - Bangla keyboard" });
+                st.InvokeMember("IconLocation", Set, null, sc, new object[] { exe + ",0" });
+                st.InvokeMember("Save", Call, null, sc, null);
+            }
+            catch { }
+        }
         public static void SetAutoStart(bool on)
         {
             try
@@ -593,7 +842,7 @@ namespace Kuasha
             {
                 CandSet s = composer.Set;
                 bar.SetContent(composer.Roman, s.Full, s.IsCompletion, composer.Selected, cfg.TabCycle);
-                if (haveAnchor) bar.Place(anchor, caretKnown);
+                if (haveAnchor) { bar.Place(anchor, caretKnown); if (cfg.Particles) sparks.Emit(bar.Bounds); }
                 else if (!locating)
                 {
                     locating = true;
@@ -735,6 +984,7 @@ namespace Kuasha
                 if (!swallowed[vk]) SetMode(!cfg.Bangla, true, true);   // ignore auto-repeat
                 swallowed[vk] = true; return true;
             }
+            if (!win && hkStyle.Is(vk, ctrl, shift, alt)) { if (!swallowed[vk]) Ui(NextStyle); swallowed[vk] = true; return true; }
             if (!win && hkAct.Is(vk, ctrl, shift, alt))
             {
                 if (!swallowed[vk]) Ui(OpenActions);
@@ -804,6 +1054,17 @@ namespace Kuasha
 
     static class Program
     {
+        public static void LogError(Exception ex)
+        {
+            try
+            {
+                string f = Path.Combine(Path.GetDirectoryName(Application.ExecutablePath), "error.log");
+                if (File.Exists(f) && new FileInfo(f).Length > 200000) File.Delete(f);
+                File.AppendAllText(f, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "  " + ex + "\r\n\r\n", Encoding.UTF8);
+            }
+            catch { }
+        }
+
         [STAThread]
         static void Main(string[] args)
         {
@@ -877,10 +1138,31 @@ namespace Kuasha
                 }
                 return;
             }
+            if (args.Length >= 1 && args[0] == "--font-cache") { Kuasha.Theme.BnFonts(); return; }
+            if (args.Length >= 3 && args[0] == "--render-scroll")
+            {
+                // the bar with a long list and the given word chosen: shows the sliding window
+                Native.SetProcessDPIAware(); Application.EnableVisualStyles();
+                Kuasha.BarLook.Dress("plain", "", false, true, "Nirmala UI", null); Kuasha.Theme.Use("kuasha", null, null, null);
+                var ws = new List<string>("করবো করব কোরবো করবে করবেন করবি করবার করবই করবেনা করবোনা করবেই করবো😊".Split(' ')); var cs = new List<bool>();
+                foreach (string w in ws) cs.Add(false);
+                using (var b = new BarForm())
+                {
+                    IntPtr h = b.Handle; int to = int.Parse(args[2]);
+                    for (int i = 0; i <= to; i++) b.SetContent("korbo", ws, cs, i, true);
+                    using (Bitmap bmp = b.Snapshot()) bmp.Save(args[1], System.Drawing.Imaging.ImageFormat.Png);
+                }
+                return;
+            }
             if (args.Length >= 2 && args[0] == "--render-bar")
             {
                 Native.SetProcessDPIAware(); Application.EnableVisualStyles();
-                if (args.Length > 2) Kuasha.Theme.Use(args[2], null, null, null);
+                if (args.Length > 3) Kuasha.Theme.Mode = args[3];
+                if (args.Length > 4) Kuasha.BarLook.Skin = args[4];
+                if (args.Length > 5) Kuasha.BarLook.Kick = float.Parse(args[5], System.Globalization.CultureInfo.InvariantCulture);
+                if (args.Length > 6) Kuasha.BarLook.CustomImage = args[6];
+                { string sk = Kuasha.BarLook.Skin; Kuasha.BarLook.Dress(sk, "", false, true, "Nirmala UI", Kuasha.BarLook.CustomImage); }
+                Kuasha.Theme.Use(args.Length > 2 ? args[2] : "kuasha", null, null, null);
                 using (var b = new BarForm()) using (var t = new ToastForm()) using (var bmp = new Bitmap(860, 330)) using (Graphics g = Graphics.FromImage(bmp))
                 using (var fT = new Font("Nirmala UI", 17f)) using (var fL = new Font("Segoe UI", 9f))
                 {
@@ -898,14 +1180,14 @@ namespace Kuasha
                     g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit; var mb = new SolidBrush(Kuasha.Theme.Muted); var tbr = new SolidBrush(Kuasha.Theme.Text);
                     g.DrawString("WHILE YOU TYPE", fL, mb, 40, 26);
                     g.DrawString("সে কেমন আছে", fT, tbr, 36, 46);
-                    b.SetContent("ase", new System.Collections.Generic.List<string> { "আছে", "আসে", "আশে", "আসেন" }, new System.Collections.Generic.List<bool> { false, false, false, true }, 0, true);
-                    stamp(b, 118, 92, 14);
+                    string rw = Environment.GetEnvironmentVariable("KUASHA_WORDS");
+                    if (rw != null) { var wl = new System.Collections.Generic.List<string>(rw.Split('|')); var cl = new System.Collections.Generic.List<bool>(); foreach (string w0 in wl) cl.Add(false); b.SetContent("x", wl, cl, 0, true); }
+                    else b.SetContent("ase", new System.Collections.Generic.List<string> { "আছে", "আসে", "আশে", "আসেন" }, new System.Collections.Generic.List<bool> { false, false, false, true }, 0, true);
+                    using (Bitmap snap = b.Snapshot()) g.DrawImageUnscaled(snap, 108, 82);
                     g.DrawString("WHEN YOU SWITCH LANGUAGE", fL, mb, 40, 186);
-                    t.Location = new Point(-4000, -4000); t.Flash("বাংলা", "F12 to switch", true);
-                    stamp(t, 40, 212, t.Height / 2);
-                    int tw = t.Width; t.Flash("English", "F12 to switch", false);
-                    stamp(t, 70 + tw, 212, t.Height / 2);
-                    t.HideNow();
+                    int tw;
+                    using (Bitmap s1 = t.Preview("বাংলা", "F12 to switch", true)) { g.DrawImageUnscaled(s1, 30, 202); tw = s1.Width; }
+                    using (Bitmap s2 = t.Preview("English", "F12 to switch", false)) g.DrawImageUnscaled(s2, 34 + tw, 202);
                     bmp.Save(args[1], System.Drawing.Imaging.ImageFormat.Png);
                 }
                 return;
@@ -915,7 +1197,10 @@ namespace Kuasha
                 Native.SetProcessDPIAware(); Application.EnableVisualStyles();
                 var rs = new Settings(Path.GetTempPath());
                 if (args.Length > 3) { rs.Theme = args[3]; if (args.Length > 6) { rs.CDark = args[4]; rs.CAccent = args[5]; rs.CHigh = args[6]; } }
-                Kuasha.Theme.Use(rs.Theme, rs.CDark, rs.CAccent, rs.CHigh);
+                string rm = Environment.GetEnvironmentVariable("KUASHA_MODE"); if (rm != null) rs.Mode = rm;
+                string rf = Environment.GetEnvironmentVariable("KUASHA_FONT"); if (rf != null) rs.BnFont = rf;
+                string rk = Environment.GetEnvironmentVariable("KUASHA_SKIN"); if (rk != null) rs.BarSkin = rk;
+                Kuasha.BarLook.Dress(rs.BarSkin, "", false, rs.StyleFont, rs.BnFont, rs.BarImage); Kuasha.Theme.Mode = rs.Mode; Kuasha.Theme.Use(rs.Theme, rs.CDark, rs.CAccent, rs.CHigh);
                 using (var f = new SettingsForm(null, rs, args.Length > 2 ? int.Parse(args[2]) : 0))
                 {
                     f.StartPosition = FormStartPosition.Manual; f.Location = new Point(-4000, -4000); f.ShowInTaskbar = false; f.Show();
@@ -927,10 +1212,20 @@ namespace Kuasha
             bool created;
             using (var m = new Mutex(true, "Kuasha.Keyboard.SingleInstance", out created))
             {
-                if (!created) return;
+                if (!created)
+                {
+                    // already running (it lives in the tray): opening it again from the Start menu shows its settings window
+                    if (Array.IndexOf(args, "--quiet") < 0)
+                        try { using (EventWaitHandle ev = EventWaitHandle.OpenExisting(KuashaApp.ShowEvent)) ev.Set(); } catch { }
+                    return;
+                }
                 Native.SetProcessDPIAware();
                 Application.EnableVisualStyles();
                 Application.SetCompatibleTextRenderingDefault(false);
+                // a fault in a timer, a menu or the settings window must not take the keyboard down or show a crash box
+                Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
+                Application.ThreadException += delegate(object o, System.Threading.ThreadExceptionEventArgs e) { LogError(e.Exception); };
+                AppDomain.CurrentDomain.UnhandledException += delegate(object o, UnhandledExceptionEventArgs e) { LogError(e.ExceptionObject as Exception); };
                 Application.Run(new KuashaApp(args));
             }
         }

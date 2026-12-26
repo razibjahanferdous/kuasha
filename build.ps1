@@ -1,13 +1,14 @@
 # Builds Kuasha.exe with the C# compiler that ships with Windows. No installs needed.
 #   powershell -ExecutionPolicy Bypass -File build.ps1          (build)
 #   powershell -ExecutionPolicy Bypass -File build.ps1 -Test    (build and run the engine tests)
-param([switch]$Test)
+#   powershell -ExecutionPolicy Bypass -File build.ps1 -Setup   (build, then pack dist\KuashaSetup.exe, the installer)
+param([switch]$Test, [switch]$Setup)
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 $fx  = 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319'
 $csc = Join-Path $fx 'csc.exe'
 
-# app icon: white "ko" on a teal tile, drawn at every size Windows asks for
+# app icon: kuasha.ico is cut from the logo in logo\ and kept in the repo; this only draws a plain stand-in if the file is missing
 if (-not (Test-Path 'kuasha.ico')) {
     Add-Type -AssemblyName System.Drawing
     $pngs = @()
@@ -40,9 +41,9 @@ if (-not (Test-Path 'kuasha.ico')) {
     $bw.Close()
 }
 
-& $csc /nologo /codepage:65001 /optimize+ /target:winexe /win32icon:kuasha.ico /out:Kuasha.exe `
+& $csc /nologo /codepage:65001 /optimize+ /target:winexe /win32icon:kuasha.ico /resource:logo\kuasha-mark.png,kuasha-mark.png /out:Kuasha.exe `
     /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:"$fx\Accessibility.dll" /r:System.Security.dll /r:System.Web.Extensions.dll `
-    src\Phonetic.cs src\Dict.cs src\Bijoy.cs src\Ai.cs src\Actions.cs src\App.cs src\Theme.cs src\SettingsForm.cs
+    src\Phonetic.cs src\Dict.cs src\Bijoy.cs src\Ai.cs src\Actions.cs src\App.cs src\Theme.cs src\SettingsForm.cs src\Fun.cs
 if ($LASTEXITCODE -ne 0) { throw 'Kuasha.exe build failed' }
 "Built Kuasha.exe"
 
@@ -51,4 +52,25 @@ if ($Test) {
     if ($LASTEXITCODE -ne 0) { throw 'test build failed' }
     & .\KuashaTests.exe
     Get-Content test-results.txt -Encoding UTF8 | Select-Object -Last 1
+}
+
+if ($Setup) {
+    # the installer carries the app, its word lists, the style pictures and the fonts with an open licence.
+    # Fonts in sub-folders of fonts\ (fetched for one PC, licences forbid passing them on) are never packed.
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $stage = Join-Path $PSScriptRoot 'dist\stage'
+    if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
+    New-Item -ItemType Directory -Force (Join-Path $stage 'fonts'), (Join-Path $stage 'textures') | Out-Null
+    foreach ($f in 'Kuasha.exe', 'words.txt', 'words-big.txt', 'words-verbs.txt', 'english.txt', 'english-big.txt', 'pairs.txt', 'emoji.txt', 'daily.txt', 'LICENSE') { Copy-Item $f $stage }
+    Copy-Item 'textures\*.jpg' (Join-Path $stage 'textures')
+    Copy-Item 'fonts\*.ttf', 'fonts\OFL-*.txt' (Join-Path $stage 'fonts')
+    $zip = Join-Path $PSScriptRoot 'dist\payload.zip'
+    if (Test-Path $zip) { Remove-Item $zip -Force }
+    [System.IO.Compression.ZipFile]::CreateFromDirectory($stage, $zip, [System.IO.Compression.CompressionLevel]::Optimal, $false)
+    & $csc /nologo /codepage:65001 /optimize+ /target:winexe /win32icon:kuasha.ico /out:dist\KuashaSetup.exe `
+        /resource:dist\payload.zip,payload.zip /resource:logo\kuasha-banner.png,kuasha-banner.png `
+        /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll src\Setup.cs
+    if ($LASTEXITCODE -ne 0) { throw 'KuashaSetup.exe build failed' }
+    Remove-Item $stage -Recurse -Force; Remove-Item $zip -Force
+    "Built dist\KuashaSetup.exe ({0:N1} MB)" -f ((Get-Item 'dist\KuashaSetup.exe').Length / 1MB)
 }
