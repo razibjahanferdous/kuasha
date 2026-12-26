@@ -105,7 +105,8 @@ namespace Kuasha
             }
         }
 
-        public void Load(string dir)
+        /// <param name="userDir">Where the learned words are kept, when that is not the folder of the word lists.</param>
+        public void Load(string dir, string userDir = null)
         {
             string wf = Path.Combine(dir, "words.txt");
             if (File.Exists(wf))
@@ -140,7 +141,7 @@ namespace Kuasha
                     string b = Phonetic.Norm(p[1]);
                     english[p[0].ToLowerInvariant()] = b; engWords.Add(b);
                 }
-            userFile = Path.Combine(dir, "user-words.txt");
+            userFile = Path.Combine(userDir ?? dir, "user-words.txt");
             if (File.Exists(userFile))
             {
                 foreach (string raw in File.ReadAllLines(userFile, Encoding.UTF8))
@@ -169,7 +170,7 @@ namespace Kuasha
                 }
             foreach (string w in engWords) Add(w);
             LoadPairs(Path.Combine(dir, "pairs.txt"));
-            LoadMine(Path.Combine(dir, "user-pairs.txt"));
+            LoadMine(Path.Combine(userDir ?? dir, "user-pairs.txt"));
         }
 
         /// <summary>The big frequency list: one word per line, most used first. Loaded last, so the hand-checked words keep priority.</summary>

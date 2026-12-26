@@ -292,7 +292,7 @@ namespace Kuasha
         void Ui(Action a) { try { bar.BeginInvoke(a); } catch { } }
 
         // ---------- per-app language ----------
-        string AppsFile { get { return Path.Combine(dir, "apps.ini"); } }
+        string AppsFile { get { return Path.Combine(data, "apps.ini"); } }
         void LoadApps()
         {
             try

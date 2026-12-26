@@ -172,7 +172,7 @@ The C# compiler that ships with Windows is enough. Nothing else to install.
 powershell -ExecutionPolicy Bypass -File build.ps1
 ```
 
-Add `-Test` to also run the engine tests, and `-Setup` to pack `dist\KuashaSetup.exe`, the installer.
+Add `-Test` to also run the engine tests, and `-Setup` to pack `dist\KuashaSetup.exe`, the installer. `-Store` prepares the Microsoft Store package from `store\`.
 
 | Path | What it is |
 |---|---|
@@ -198,7 +198,7 @@ Fonts in `fonts\`, all under the SIL Open Font Licence, each with its licence fi
 
 ## Licence
 
-The code is under the [MIT licence](LICENSE). The word data in `words-big.txt` and `pairs.txt` keeps the licence of its sources (CC BY-SA 4.0).
+The code is under the [MIT licence](LICENSE). What Kuasha does with what you type is in the [privacy policy](PRIVACY.md). The word data in `words-big.txt` and `pairs.txt` keeps the licence of its sources (CC BY-SA 4.0).
 
 ## Android
 

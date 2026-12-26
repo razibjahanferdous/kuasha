@@ -222,7 +222,8 @@ namespace Kuasha
             c = NewCard();
             Toggle(c, "Remember the language for each app", "Word in Bangla, your code editor in English", cfg.PerApp, delegate(bool v) { cfg.PerApp = v; });
             Toggle(c, "Show a pop-up when the language changes", null, cfg.Toast, delegate(bool v) { cfg.Toast = v; });
-            Toggle(c, "Start Kuasha when Windows starts", null, KuashaApp.IsAutoStart(), delegate(bool v) { KuashaApp.SetAutoStart(v); });
+            if (Kuasha.Place.Packaged) Toggle(c, "Start Kuasha when Windows starts", "Windows keeps this switch for Store apps. Flipping it here opens Windows' Startup apps list.", true, delegate(bool v) { try { System.Diagnostics.Process.Start("ms-settings:startupapps"); } catch { } });
+            else Toggle(c, "Start Kuasha when Windows starts", null, KuashaApp.IsAutoStart(), delegate(bool v) { KuashaApp.SetAutoStart(v); });
             Done(c);
             EndPage();
 

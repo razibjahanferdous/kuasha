@@ -10,6 +10,24 @@ using System.Windows.Forms;
 namespace Kuasha
 {
     /// <summary>The Kuasha look: morning mist over deep teal. Colours, shapes and the small hand-drawn controls.</summary>
+    /// <summary>Where things live. The program's own files sit beside the exe. What the user makes (settings, learned words) sits there too,
+    /// except in a Microsoft Store install, whose folder cannot be written to: then it goes to AppData\Local\Kuasha.</summary>
+    static class Place
+    {
+        public static readonly string App = AppDomain.CurrentDomain.BaseDirectory;
+        public static readonly bool Packaged = App.IndexOf("\\WindowsApps\\", StringComparison.OrdinalIgnoreCase) >= 0;
+        public static readonly string Data = Find();
+        static string Find()
+        {
+            if (!Packaged) return App;
+            string d = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Kuasha");
+            try { Directory.CreateDirectory(d); } catch { }
+            return d;
+        }
+        /// <summary>Font folders: the ones that came with Kuasha, and the user's own in a Store install.</summary>
+        public static string[] FontDirs { get { return Packaged ? new[] { Path.Combine(App, "fonts"), Path.Combine(Data, "fonts") } : new[] { Path.Combine(App, "fonts") }; } }
+    }
+
     static class Theme
     {
         // Every colour comes from three choices: a dark one (side panel, bar, pop-ups), an accent (switches, buttons) and a highlight (the chosen word).
@@ -32,9 +50,9 @@ namespace Kuasha
             extra = new PrivateFontCollection();
             try
             {
-                string dir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "fonts");
-                if (!Directory.Exists(dir)) return;
-                foreach (string f in Directory.GetFiles(dir, "*.*", SearchOption.AllDirectories))
+                var found = new List<string>();
+                foreach (string dir in Place.FontDirs) if (Directory.Exists(dir)) found.AddRange(Directory.GetFiles(dir, "*.*", SearchOption.AllDirectories));
+                foreach (string f in found)
                 {
                     string e = Path.GetExtension(f).ToLowerInvariant();
                     if (e != ".ttf" && e != ".otf") continue;
@@ -96,11 +114,11 @@ namespace Kuasha
             if (bnFonts != null) return bnFonts;
             LoadFonts(); var list = new List<string>();
             // checking each font for Bangla letters is slow with hundreds of them, so the answer is kept until the fonts change
-            string cache = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "fonts", "fontlist.txt"), key = "";
+            string cache = Path.Combine(Place.Data, "fonts", "fontlist.txt"), key = "";
             try
             {
-                int files = 0; string dir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "fonts");
-                if (Directory.Exists(dir)) files = Directory.GetFiles(dir, "*.*", SearchOption.AllDirectories).Length - (File.Exists(cache) ? 1 : 0);
+                int files = 0;
+                foreach (string dir in Place.FontDirs) if (Directory.Exists(dir)) files += Directory.GetFiles(dir, "*.*", SearchOption.AllDirectories).Length; if (File.Exists(cache)) files--;
                 using (var all = new InstalledFontCollection()) key = "fonts=" + files + "," + all.Families.Length;
                 if (File.Exists(cache))
                 {
@@ -116,7 +134,7 @@ namespace Kuasha
             }
             if (!list.Contains("Nirmala UI")) list.Insert(0, "Nirmala UI");
             list.Sort(StringComparer.OrdinalIgnoreCase);
-            try { if (key.Length > 0) { var o = new List<string>(); o.Add(key); o.AddRange(list); File.WriteAllLines(cache, o.ToArray(), System.Text.Encoding.UTF8); } } catch { }
+            try { if (key.Length > 0) { var o = new List<string>(); o.Add(key); o.AddRange(list); Directory.CreateDirectory(Path.GetDirectoryName(cache)); File.WriteAllLines(cache, o.ToArray(), System.Text.Encoding.UTF8); } } catch { }
             return bnFonts = list;
         }
         static bool SystemDark()

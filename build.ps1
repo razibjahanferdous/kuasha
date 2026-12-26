@@ -2,7 +2,9 @@
 #   powershell -ExecutionPolicy Bypass -File build.ps1          (build)
 #   powershell -ExecutionPolicy Bypass -File build.ps1 -Test    (build and run the engine tests)
 #   powershell -ExecutionPolicy Bypass -File build.ps1 -Setup   (build, then pack dist\KuashaSetup.exe, the installer)
-param([switch]$Test, [switch]$Setup)
+#   powershell -ExecutionPolicy Bypass -File build.ps1 -Store -IdentityName <..> -Publisher <..> -PublisherName <..> -MakeAppx <path to makeappx.exe>
+#                                                               (build, then pack dist\Kuasha.msix for the Microsoft Store; the three values are in Partner Center, Product identity)
+param([switch]$Test, [switch]$Setup, [switch]$Store, [string]$IdentityName = 'Kuasha.Dev', [string]$Publisher = 'CN=Kuasha Dev', [string]$PublisherName = 'Razib Jahan Ferdous', [string]$MakeAppx = '')
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 $fx  = 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319'
@@ -73,4 +75,26 @@ if ($Setup) {
     if ($LASTEXITCODE -ne 0) { throw 'KuashaSetup.exe build failed' }
     Remove-Item $stage -Recurse -Force; Remove-Item $zip -Force
     "Built dist\KuashaSetup.exe ({0:N1} MB)" -f ((Get-Item 'dist\KuashaSetup.exe').Length / 1MB)
+}
+
+if ($Store) {
+    # the Store package: the same files as the installer, plus the manifest and tile pictures in store\.
+    # The Store signs the package itself, so nothing is signed here.
+    $pkg = Join-Path $PSScriptRoot 'dist\store'
+    if (Test-Path $pkg) { Remove-Item $pkg -Recurse -Force }
+    New-Item -ItemType Directory -Force (Join-Path $pkg 'fonts'), (Join-Path $pkg 'textures'), (Join-Path $pkg 'Assets') | Out-Null
+    foreach ($f in 'Kuasha.exe', 'words.txt', 'words-big.txt', 'words-verbs.txt', 'english.txt', 'english-big.txt', 'pairs.txt', 'emoji.txt', 'daily.txt', 'LICENSE') { Copy-Item $f $pkg }
+    Copy-Item 'textures\*.jpg' (Join-Path $pkg 'textures')
+    Copy-Item 'fonts\*.ttf', 'fonts\OFL-*.txt' (Join-Path $pkg 'fonts')
+    Copy-Item 'store\Assets\*.png' (Join-Path $pkg 'Assets')
+    $esc = { param($v) [System.Security.SecurityElement]::Escape($v) }
+    $m = (Get-Content 'store\AppxManifest.xml' -Raw -Encoding UTF8).Replace('{IdentityName}', (& $esc $IdentityName)).Replace('{Publisher}', (& $esc $Publisher)).Replace('{PublisherName}', (& $esc $PublisherName))
+    [System.IO.File]::WriteAllText((Join-Path $pkg 'AppxManifest.xml'), $m, (New-Object System.Text.UTF8Encoding $false))
+    if (-not $MakeAppx) { $found = Get-Command makeappx.exe -ErrorAction SilentlyContinue; if ($found) { $MakeAppx = $found.Source } }
+    if (-not $MakeAppx -or -not (Test-Path $MakeAppx)) { "Package folder is ready in dist\store. makeappx.exe (Windows SDK) was not found; pass its path with -MakeAppx to pack dist\Kuasha.msix."; return }
+    $msix = Join-Path $PSScriptRoot 'dist\Kuasha.msix'
+    if (Test-Path $msix) { Remove-Item $msix -Force }
+    & $MakeAppx pack /d $pkg /p $msix /o | Select-Object -Last 3
+    if ($LASTEXITCODE -ne 0) { throw 'makeappx failed' }
+    "Built dist\Kuasha.msix ({0:N1} MB)" -f ((Get-Item $msix).Length / 1MB)
 }

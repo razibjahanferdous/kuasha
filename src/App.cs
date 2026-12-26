@@ -536,7 +536,7 @@ namespace Kuasha
 
     partial class KuashaApp : ApplicationContext
     {
-        readonly string dir;
+        readonly string dir, data;
         readonly Settings cfg;
         readonly WordDict dict = new WordDict();
         readonly Composer composer;
@@ -588,15 +588,15 @@ namespace Kuasha
 
         public KuashaApp(string[] args)
         {
-            dir = AppDomain.CurrentDomain.BaseDirectory;
-            cfg = new Settings(dir);
+            dir = AppDomain.CurrentDomain.BaseDirectory; data = Kuasha.Place.Data;
+            cfg = new Settings(data);
             foreach (string a in args) { if (a == "--bangla") cfg.Bangla = true; if (a == "--english") cfg.Bangla = false; if (a == "--quiet") cfg.FirstRun = false; if (a == "--trace") Trace = new StringBuilder(); }
             if (cfg.StartMode == "bangla") cfg.Bangla = true; else if (cfg.StartMode == "english") cfg.Bangla = false;
             bool openSettings = Array.IndexOf(args, "--settings") >= 0;
-            dict.Load(dir);
+            dict.Load(dir, data);
             composer = new Composer(dict, new SendOut());
             composer.Changed = OnComposerChanged;
-            home = dir; stats = new Stats(dir); composer.Committed = OnCommitted;
+            home = dir; stats = new Stats(data); composer.Committed = OnCommitted;
             Kuasha.BarLook.GoldLocked = cfg.Stats && stats.Total < Stats.GoldAt;
             bar.Moved = delegate { if (cfg.Sounds) Sound.Play(Kuasha.BarLook.Skin); };
             IntPtr force = bar.Handle; force = toast.Handle; force = sparks.Handle;
@@ -627,7 +627,7 @@ namespace Kuasha
             if (Trace != null)
             {
                 var tt = new System.Windows.Forms.Timer(); tt.Interval = 1000;
-                tt.Tick += delegate { try { File.WriteAllText(Path.Combine(dir, "trace.txt"), Trace.ToString()); } catch { } };
+                tt.Tick += delegate { try { File.WriteAllText(Path.Combine(data, "trace.txt"), Trace.ToString()); } catch { } };
                 tt.Start();
             }
 
@@ -761,6 +761,7 @@ namespace Kuasha
 
         public static bool IsAutoStart()
         {
+            if (Kuasha.Place.Packaged) return true;      // a Store install starts through Windows' own Startup apps list
             try { using (RegistryKey k = Registry.CurrentUser.OpenSubKey(RunKey)) return k != null && k.GetValue("Kuasha") != null; }
             catch { return false; }
         }
@@ -781,6 +782,7 @@ namespace Kuasha
         /// <summary>Puts Kuasha in the Start menu (so it can be found and searched for), and keeps "start with Windows" pointing at this exe if the folder was moved.</summary>
         static void EnsureShortcut()
         {
+            if (Kuasha.Place.Packaged) return;           // the Store puts Kuasha in the Start menu itself
             string exe = Application.ExecutablePath;
             try
             {
@@ -815,6 +817,7 @@ namespace Kuasha
             {
                 using (RegistryKey k = Registry.CurrentUser.OpenSubKey(RunKey, true))
                 {
+                    if (Kuasha.Place.Packaged) return;
                     if (on) k.SetValue("Kuasha", "\"" + Application.ExecutablePath + "\" --quiet"); else k.DeleteValue("Kuasha", false);
                 }
             }
@@ -1058,7 +1061,7 @@ namespace Kuasha
         {
             try
             {
-                string f = Path.Combine(Path.GetDirectoryName(Application.ExecutablePath), "error.log");
+                string f = Path.Combine(Kuasha.Place.Data, "error.log");
                 if (File.Exists(f) && new FileInfo(f).Length > 200000) File.Delete(f);
                 File.AppendAllText(f, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "  " + ex + "\r\n\r\n", Encoding.UTF8);
             }
@@ -1071,7 +1074,7 @@ namespace Kuasha
             if (args.Length >= 2 && args[0] == "--check-ai")
             {
                 // one real request with the saved key and a fixed sample sentence; writes what came back to a file
-                var c = new Settings(Path.GetDirectoryName(Application.ExecutablePath));
+                var c = new Settings(Kuasha.Place.Data);
                 string k = Secret.Reveal(c.SpeechKey).Trim(), outFile = args[1];
                 if (k.Length == 0) { File.WriteAllText(outFile, "NO KEY SAVED"); return; }
                 if (args.Length > 2 && args[2] == "models")
